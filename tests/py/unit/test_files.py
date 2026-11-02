@@ -43,7 +43,10 @@ class EndpointFilesUnitTest(EndpointBaseUnitTest):
     def test_signed_urls_for_measurement(self, mock_request):
         mock_request.return_value = self.mock_response(MOCK_SIGNED_URLS_RESPONSE)
         self.endpoints.signed_urls([FILE_NAME], "putObject", MEASUREMENT_ID)
-        self.assertEqual(json.loads(mock_request.call_args[1]["data"])["measurementId"], MEASUREMENT_ID)
+        self.assertEqual(
+            json.loads(mock_request.call_args[1]["data"]),
+            {"names": [FILE_NAME], "operation": "putObject", "measurementId": MEASUREMENT_ID},
+        )
 
     @mock.patch("requests.sessions.Session.put")
     @mock.patch("requests.sessions.Session.request")

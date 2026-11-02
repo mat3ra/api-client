@@ -56,7 +56,7 @@ class FileEndpoints(BaseEndpoint):
 
         Args:
             path (str): path to the file to upload.
-            key (str): file name, relative to the account's folder.
+            key (str): the name signed_file was made for; signed in the account's folder when signed_file is not given.
             signed_file (dict): the putObject entry `signed_urls` returned for the key; requested when not given.
 
         Returns:
