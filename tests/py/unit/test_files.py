@@ -9,6 +9,7 @@ from mat3ra.api_client.endpoints.files import FileEndpoints
 from tests.py.unit import EndpointBaseUnitTest
 
 FILE_NAME = "files/a.txt"
+MEASUREMENT_ID = "measurement-id"
 STORED_KEY = "user-rvuo7pgiyu/files/a.txt"
 FILE_CONTENT = b"file data"
 SIGNED_URL = "https://test-bucket.s3.amazonaws.com/user-rvuo7pgiyu/files/a.txt?X-Amz-Signature=test"
@@ -37,6 +38,12 @@ class EndpointFilesUnitTest(EndpointBaseUnitTest):
         self.assertEqual(
             json.loads(mock_request.call_args[1]["data"]), {"names": [FILE_NAME], "operation": "getObject"}
         )
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_signed_urls_for_measurement(self, mock_request):
+        mock_request.return_value = self.mock_response(MOCK_SIGNED_URLS_RESPONSE)
+        self.endpoints.signed_urls([FILE_NAME], "putObject", MEASUREMENT_ID)
+        self.assertEqual(json.loads(mock_request.call_args[1]["data"])["measurementId"], MEASUREMENT_ID)
 
     @mock.patch("requests.sessions.Session.put")
     @mock.patch("requests.sessions.Session.request")

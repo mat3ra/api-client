@@ -93,13 +93,14 @@ def upload(new_client, sample_set_name, folder):
         stored_files = [] if created else client.measurements.list_files(measurement_entity["_id"])
         missing_files = {}
         for file_path in [file_path for file_path in files_folder.rglob("*") if file_path.is_file()]:
-            key = f"measurements/{measurement_entity['_id']}/{file_path.relative_to(files_folder).as_posix()}"
+            name = file_path.relative_to(files_folder).as_posix()
+            key = f"measurements/{measurement_entity['_id']}/{name}"
             already_stored = any(stored_file["key"].endswith(f"/{key}") for stored_file in stored_files)
             counts["files"]["already present" if already_stored else "put"] += 1
             if not already_stored:
-                missing_files[key] = file_path
+                missing_files[name] = file_path
         if missing_files:
-            signed_files = client.files.signed_urls(list(missing_files), "putObject")
+            signed_files = client.files.signed_urls(list(missing_files), "putObject", measurement_entity["_id"])
             files_to_put += zip(missing_files.values(), missing_files, signed_files)
         for property_document in property_documents:
             query = {"source.info.origin._id": measurement_entity["_id"], "data.name": property_document["name"]}

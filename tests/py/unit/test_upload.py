@@ -83,13 +83,13 @@ class UploadUnitTest(EndpointBaseUnitTest):
         self.upload()
         self.client.files.put.assert_called_once_with(
             self.folder / "measurement-1" / "files" / "a.txt",
-            "measurements/measurement-id/a.txt",
+            "a.txt",
             SIGNED_FILE,
         )
 
     def test_upload_signs_the_missing_files_once_per_measurement(self):
         self.upload()
-        self.client.files.signed_urls.assert_called_once_with(["measurements/measurement-id/a.txt"], "putObject")
+        self.client.files.signed_urls.assert_called_once_with(["a.txt"], "putObject", MEASUREMENT["_id"])
 
     def test_upload_does_not_list_the_files_of_a_new_measurement(self):
         self.upload()

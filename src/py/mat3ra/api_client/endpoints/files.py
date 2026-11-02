@@ -33,18 +33,21 @@ class FileEndpoints(BaseEndpoint):
         self.headers = self.get_headers(account_id, auth_token)
         self.storage_session = requests.Session()
 
-    def signed_urls(self, names, operation="getObject"):
+    def signed_urls(self, names, operation="getObject", measurement_id=None):
         """
         Returns pre-signed URLs for the given files.
 
         Args:
-            names (list[str]): file names, relative to the account's folder.
+            names (list[str]): file names, relative to the account's folder, or to the measurement's when given.
             operation (str): getObject to download a file, putObject to upload one.
+            measurement_id (str): ID of the measurement the files belong to.
 
         Returns:
             list: [{"key": str, "signedUrl": str, "bucket": str, "region": str, "provider": str}]
         """
         data = {"names": names, "operation": operation}
+        if measurement_id:
+            data["measurementId"] = measurement_id
         return self.request("POST", "/".join((self.name, "signed-urls")), data=json.dumps(data), headers=self.headers)
 
     def put(self, path, key, signed_file=None):
