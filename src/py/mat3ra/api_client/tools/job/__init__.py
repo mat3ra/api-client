@@ -6,7 +6,7 @@ from mat3ra.ide.compute import Compute
 from mat3ra.jode import Job
 from mat3ra.made.material import Material
 from mat3ra.wode import Workflow
-from mat3ra.wode.workflows.workflow import get_kgrid_query
+from mat3ra.wode.tools.espresso import get_kgrid_query
 
 MATERIALS_SET_ENTITY_CLASS = "Material"
 

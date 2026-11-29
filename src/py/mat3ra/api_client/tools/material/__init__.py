@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 from mat3ra.api_client import APIClient
 from mat3ra.made.material import Material
 from mat3ra.prode import PropertyName
-from mat3ra.wode.workflows.workflow import get_kgrid_query
+from mat3ra.wode.tools.espresso import get_kgrid_query
 
 from ..property import get_properties_for_job
 

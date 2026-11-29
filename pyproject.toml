@@ -46,7 +46,7 @@ tools = [
     "mat3ra-jode",
     "mat3ra-made",
     "mat3ra-prode",
-    "mat3ra-wode",
+    "mat3ra-wode[tools]",
 ]
 all = [
     "mat3ra-api-client[tests]",
