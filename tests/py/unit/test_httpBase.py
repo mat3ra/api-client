@@ -52,7 +52,9 @@ class HTTPBaseUnitTest(EndpointBaseUnitTest):
     @mock.patch("requests.sessions.Session.request")
     def test_http_error_message_keeps_single_period(self, mock_request):
         server_message = "You must be logged in to do this."
-        mock_request.return_value = self.mock_response(json.dumps({"message": server_message}), HTTP_STATUS_UNAUTHORIZED)
+        mock_request.return_value = self.mock_response(
+            json.dumps({"message": server_message}), HTTP_STATUS_UNAUTHORIZED
+        )
         with self.assertRaises(HTTPError) as ctx:
             conn = Connection(self.host, self.port, version=API_VERSION_1, secure=True)
             conn.request("GET", "jobs")
