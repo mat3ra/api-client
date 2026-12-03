@@ -49,7 +49,9 @@ class BaseConnection(object):
             status_code = self.response.status_code
             server_message = _extract_server_message(self.response)
             detail = server_message or "HTTP Error"
-            message = f"Error {status_code}: {detail}."
+            # The platform's own messages often end in a period already.
+            ending = "" if detail.endswith((".", "!", "?")) else "."
+            message = f"Error {status_code}: {detail}{ending}"
             raise requests.HTTPError(message, response=self.response) from None
 
     def get_response(self):

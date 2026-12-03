@@ -47,8 +47,18 @@ class HTTPBaseUnitTest(EndpointBaseUnitTest):
         with self.assertRaises(HTTPError) as ctx:
             conn = Connection(self.host, self.port, version=API_VERSION_1, secure=True)
             conn.request("POST", "login")
-        self.assertIn("Error 401", str(ctx.exception))
-        self.assertIn(SERVER_MESSAGE, str(ctx.exception))
+        self.assertEqual(str(ctx.exception), f"Error 401: {SERVER_MESSAGE}.")
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_http_error_message_keeps_single_period(self, mock_request):
+        server_message = "You must be logged in to do this."
+        mock_request.return_value = self.mock_response(
+            json.dumps({"message": server_message}), HTTP_STATUS_UNAUTHORIZED
+        )
+        with self.assertRaises(HTTPError) as ctx:
+            conn = Connection(self.host, self.port, version=API_VERSION_1, secure=True)
+            conn.request("GET", "jobs")
+        self.assertEqual(str(ctx.exception), f"Error 401: {server_message}")
 
     @mock.patch("requests.sessions.Session.request")
     def test_http_error_message_without_server_message(self, mock_request):
@@ -56,6 +66,5 @@ class HTTPBaseUnitTest(EndpointBaseUnitTest):
         with self.assertRaises(HTTPError) as ctx:
             conn = Connection(self.host, self.port, version=API_VERSION_1, secure=True)
             conn.request("GET", "materials")
-        self.assertIn("Error 418", str(ctx.exception))
-        self.assertIn("HTTP Error", str(ctx.exception))
+        self.assertEqual(str(ctx.exception), "Error 418: HTTP Error.")
 
