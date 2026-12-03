@@ -1,6 +1,8 @@
 from typing import List, Optional
 
 from mat3ra.api_client import APIClient, PropertiesEndpoints
+from mat3ra.prode import PropertyName
+from mat3ra.wode.tools.workflow import get_fermi_energy_flowchart_id
 
 
 def get_property_holder_for_job(
@@ -120,3 +122,20 @@ def get_properties_for_job(client: APIClient, job_id: str, property_name: Option
     Fetch properties for a job.
     """
     return client.properties.get_for_job(job_id, property_name)
+
+
+def get_fermi_energy_properties_for_job(client: APIClient, job_id: str) -> List[dict]:
+    """
+    Fetch the job's Fermi energy property: the one reported by the last unit that declares `fermi_energy`.
+
+    Args:
+        client (APIClient): API client instance.
+        job_id (str): Job ID.
+
+    Returns:
+        list[dict]: Fermi energy property data, empty when no unit of the job declares it.
+    """
+    flowchart_id = get_fermi_energy_flowchart_id(client.jobs.get(job_id))
+    if not flowchart_id:
+        return []
+    return client.properties.get_for_job(job_id, PropertyName.scalar.fermi_energy.value, flowchart_id)
