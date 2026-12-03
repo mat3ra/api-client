@@ -4,7 +4,6 @@ from typing import Any, Dict, List
 from unittest.mock import MagicMock
 
 import pytest
-from mat3ra.api_client.tools.job import get_kgrid_query
 from mat3ra.api_client.tools.material import (
     find_material_set,
     find_relaxed_material,
@@ -15,6 +14,7 @@ from mat3ra.api_client.tools.material import (
 )
 from mat3ra.made.material import Material, defaultMaterialConfig
 from mat3ra.standata.materials import Materials
+from mat3ra.wode.tools.workflow import get_kgrid_query
 
 OWNER_ID = "account-1"
 MATERIAL_SET_NAME = "H2+H"

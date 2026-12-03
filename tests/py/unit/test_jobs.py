@@ -1,8 +1,8 @@
 import json
 from unittest import mock
 
-from mat3ra.api_client.endpoints import APIError
 from mat3ra.api_client.endpoints.jobs import JobEndpoints
+from mat3ra.api_client.exceptions import APIError
 from tests.py.unit.entity import TEST_ENTITY_ID, EntityEndpointsUnitTest
 
 ENDPOINT_NAME = "jobs"

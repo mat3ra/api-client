@@ -6,7 +6,8 @@ from mat3ra.ide.compute import Compute
 from mat3ra.jode import Job
 from mat3ra.made.material import Material
 from mat3ra.wode import Workflow
-from mat3ra.wode.tools.espresso import get_kgrid_query
+from mat3ra.wode.tools.espresso import PW_SCF_UNIT_NAME
+from mat3ra.wode.tools.workflow import get_kgrid_query
 
 MATERIALS_SET_ENTITY_CLASS = "Material"
 
@@ -109,7 +110,7 @@ def find_job_for_material(
     owner_id: str,
     statuses: Iterable[str] = ("finished",),
     kgrid: Optional[List[int]] = None,
-    unit_name: str = "pw_scf",
+    unit_name: str = PW_SCF_UNIT_NAME,
 ) -> Optional[dict]:
     """
     Finds a job for a material and workflow name under the given owner, filtered by status and,
@@ -167,7 +168,7 @@ def find_job_for_material_with_property(
     query: Dict[str, Any] = {"_material._id": material_id, "owner._id": owner_id, "status": "finished"}
     if tags:
         query["tags"] = {"$all": list(tags)}
-    jobs = api_client.jobs.list({**query, **get_kgrid_query(kgrid)})
+    jobs = api_client.jobs.list({**query, **get_kgrid_query(kgrid, PW_SCF_UNIT_NAME)})
     return next(
         (job for job in jobs if api_client.properties.get_for_job(job["_id"], property_name=property_name)), None
     )

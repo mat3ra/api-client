@@ -7,6 +7,7 @@ from typing import Optional
 
 import requests
 from mat3ra.api_client import ACCESS_TOKEN_ENV_VAR
+from mat3ra.utils.file import get_file_content, write_file_content
 
 from .settings import (
     FORM_HEADERS,
@@ -19,16 +20,14 @@ from .settings import (
 
 async def read() -> dict:
     try:
-        with open(OIDC_TOKEN_CACHE_FILENAME) as file:
-            return json.load(file)
-    except (FileNotFoundError, json.JSONDecodeError):
+        return json.loads(get_file_content(OIDC_TOKEN_CACHE_FILENAME))
+    except json.JSONDecodeError:
         return {}
 
 
 async def write(cache: dict) -> None:
     os.makedirs(os.path.dirname(OIDC_TOKEN_CACHE_FILENAME), exist_ok=True)
-    with open(OIDC_TOKEN_CACHE_FILENAME, "w") as file:
-        json.dump(cache, file)
+    write_file_content(OIDC_TOKEN_CACHE_FILENAME, json.dumps(cache))
 
 
 def add_token_to_cache(cache: dict, oidc_url: str, token_data: dict) -> None:

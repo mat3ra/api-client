@@ -1,13 +1,8 @@
 import json  # noqa: F401
 
+from ..exceptions import APIError
 from ..models import AuthContext
 from ..utils.http import Connection
-
-
-class APIError(Exception):
-    """
-    Error status of an API response.
-    """
 
 
 class BaseEndpoint(object):

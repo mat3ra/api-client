@@ -4,7 +4,8 @@ from typing import Any, Dict, List, Optional
 from mat3ra.api_client import APIClient
 from mat3ra.made.material import Material
 from mat3ra.prode import PropertyName
-from mat3ra.wode.tools.espresso import get_kgrid_query
+from mat3ra.wode.tools.espresso import PW_SCF_UNIT_NAME
+from mat3ra.wode.tools.workflow import get_kgrid_query
 
 from ..property import get_properties_for_job
 
@@ -185,7 +186,7 @@ def find_relaxed_material(
     material: Material,
     owner_id: str,
     kgrid: Optional[List[int]] = None,
-    unit_name: str = "pw_scf",
+    unit_name: str = PW_SCF_UNIT_NAME,
 ) -> Optional[Material]:
     """
     Finds a relaxed version of a material: the final structure of a finished job on a material
