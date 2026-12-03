@@ -25,12 +25,11 @@ AUTH_ENV_AND_USERS_ME_HEADERS = [
 
 ME_ACCOUNT_ID = "my-account-id"
 USERS_ME_RESPONSE = {"data": {"user": {"entity": {"defaultAccountId": ME_ACCOUNT_ID}}}}
+ACCOUNT_ID_BY_ACCESS_TOKEN = {"access-token-of-alice": "alice-account-id", "access-token-of-bob": "bob-account-id"}
 
 ACCOUNTS_RESPONSE = {
     "data": {
-        "user": {
-            "entity": {"defaultAccountId": ME_ACCOUNT_ID}
-        },
+        "user": {"entity": {"defaultAccountId": ME_ACCOUNT_ID}},
         "accounts": [
             {
                 "entity": {"_id": "user-acc-1", "name": "John Doe", "type": "personal"},
@@ -109,7 +108,24 @@ class APIClientUnitTest(EndpointBaseUnitTest):
             self.assertTrue(mock_get.call_args[0][0].endswith("/api/v1/users/me"))
             self.assertEqual(mock_get.call_args[1]["headers"]["Authorization"], f"Bearer {OIDC_ACCESS_TOKEN}")
             self.assertEqual(mock_get.call_args[1]["timeout"], 30)
-            self.assertEqual(os.environ.get("ACCOUNT_ID"), ME_ACCOUNT_ID)
+            self.assertIsNone(os.environ.get("ACCOUNT_ID"))
+
+    @mock.patch("requests.get")
+    def test_my_account_id_per_access_token_client(self, mock_get):
+        with mock.patch.dict("os.environ", {}, clear=True):
+            for access_token, account_id in ACCOUNT_ID_BY_ACCESS_TOKEN.items():
+                self._mock_users_me(mock_get, {"data": {"user": {"entity": {"defaultAccountId": account_id}}}})
+                auth = AuthContext(access_token=access_token)
+                client = APIClient(host=API_HOST, port=API_PORT, version=API_VERSION, secure=False, auth=auth)
+                self.assertEqual(client.my_account.id, account_id)
+                self.assertEqual(mock_get.call_args[1]["headers"]["Authorization"], f"Bearer {access_token}")
+
+    @mock.patch("requests.get")
+    def test_my_account_id_from_environment_with_access_token(self, mock_get):
+        env = self._base_env() | {"OIDC_ACCESS_TOKEN": OIDC_ACCESS_TOKEN, "ACCOUNT_ID": ACCOUNT_ID}
+        with mock.patch.dict("os.environ", env, clear=True):
+            self._mock_users_me(mock_get, ACCOUNTS_RESPONSE)
+            self.assertEqual(APIClient.authenticate().my_account.id, ACCOUNT_ID)
 
     @mock.patch("requests.get")
     def test_list_accounts(self, mock_get):
@@ -136,11 +152,11 @@ class APIClientUnitTest(EndpointBaseUnitTest):
         with mock.patch.dict("os.environ", env, clear=True):
             self._mock_users_me(mock_get, ACCOUNTS_RESPONSE)
             client = APIClient.authenticate()
-            
+
             account = client.get_account(index=1)
             self.assertEqual(account.id, "org-acc-1")
             self.assertEqual(account.name, "Acme Corp")
-            
+
             self.assertEqual(client.get_account(name="Acme").id, "org-acc-1")
             self.assertEqual(client.get_account(name="Beta.*").id, "org-acc-2")
 

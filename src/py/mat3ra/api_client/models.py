@@ -61,17 +61,16 @@ class Account(BaseModel):
         self.entity_cache = self._find_account_entity(account_id, accounts)
 
     def _get_account_id_and_accounts(self) -> tuple[str, Optional[list]]:
-        account_id = self.client.auth.account_id or os.environ.get(ACCOUNT_ID_ENV_VAR)
-        
+        account_id = self.client.auth.account_id
+
         if account_id:
             return account_id, None
-        
+
         if not (self.client.auth.access_token or os.environ.get(ACCESS_TOKEN_ENV_VAR)):
             raise ValueError("ACCOUNT_ID is not set and no OIDC access token is available.")
-        
+
         data = self.client._fetch_data()
         account_id = data["user"]["entity"]["defaultAccountId"]
-        os.environ[ACCOUNT_ID_ENV_VAR] = account_id
         self.client.auth.account_id = account_id
         return account_id, data.get("accounts", [])
 
@@ -83,6 +82,5 @@ class Account(BaseModel):
             for account in accounts:
                 if account["entity"]["_id"] == account_id:
                     return account["entity"]
-        
-        return {"_id": account_id}
 
+        return {"_id": account_id}
