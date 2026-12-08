@@ -1,4 +1,3 @@
-import urllib.request
 from typing import Any, Dict, Iterable, List, Optional
 
 from mat3ra.api_client import APIClient, JobEndpoints
@@ -10,24 +9,6 @@ from mat3ra.wode.tools.espresso import PW_SCF_UNIT_NAME
 from mat3ra.wode.tools.workflow import build_job_query_by_kgrid_and_unit_name
 
 MATERIALS_SET_ENTITY_CLASS = "Material"
-
-
-def save_files(job_id: str, job_endpoint: JobEndpoints, filename_on_cloud: str, filename_on_disk: str) -> None:
-    """
-    Saves a file to disk, overwriting any files with the same name as filename_on_disk.
-
-    Args:
-        job_id (str): ID of the job
-        job_endpoint (JobEndpoints): Job endpoint object from the Exabyte API Client
-        filename_on_cloud (str): Name of the file on the server
-        filename_on_disk (str): Name the file will be saved to
-    """
-    files = job_endpoint.list_files(job_id)
-    file_metadata = next(file for file in files if filename_on_cloud in file["key"])
-    signed_url = file_metadata["signedUrl"]
-    server_response = urllib.request.urlopen(signed_url)
-    with open(filename_on_disk, "wb") as output_file:
-        output_file.write(server_response.read())
 
 
 def _materials_set_reference(materials_set: Dict[str, Any]) -> Dict[str, str]:
