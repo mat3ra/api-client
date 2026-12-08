@@ -94,7 +94,8 @@ def get_properties_for_job(api_client: APIClient, job_id: str, property_name: Op
         property_name (str, optional): Property name, e.g. "total_energy"; all of the job's properties when None.
 
     Returns:
-        list[dict]: Property data, one dict per property; a scalar property's `value` is in the unit named by its `units`.
+        list[dict]: Property data, one dict per property; a scalar property's `value` is in the unit named by
+            its `units`.
 
     Raises:
         requests.HTTPError, APIError: If the platform answers with an error.
