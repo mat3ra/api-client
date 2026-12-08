@@ -13,6 +13,10 @@ def copy_bank_workflow_by_system_name(endpoint: BankWorkflowEndpoints, system_na
 
     Returns:
         str: ID of the new account workflow
+
+    Raises:
+        IndexError: If the bank has no workflow with that system name.
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     bank_workflow_id = endpoint.list({"systemName": system_name})[0]["_id"]
     return endpoint.copy(bank_workflow_id, owner_id)["_id"]
@@ -29,6 +33,9 @@ def get_or_create_workflow(api_client: APIClient, workflow: Workflow, owner_id: 
 
     Returns:
         Workflow: The saved workflow (existing or newly created).
+
+    Raises:
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     existing = api_client.workflows.list({"hash": workflow.hash, "owner._id": owner_id})
     if existing:

@@ -31,7 +31,12 @@ def find_total_energy_for_material(
         precision_value (float, optional): `precision.value` (KPPRA) the property must carry.
 
     Returns:
-        The best-precision total_energy property, or None if none exists.
+        dict, optional: The best-precision total_energy property, or None if none exists. Its `data.value` is in
+            the unit named by `data.units`.
+
+    Raises:
+        ValueError: If `source` is not `public`, `curators` or `my_account`.
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     material = api_client.materials.get(material_id)
     exabyte_id = material.get("exabyteId")
@@ -70,6 +75,10 @@ def get_property_by_subworkflow_and_unit_indices(
 
     Returns:
         dict: extracted property
+
+    Raises:
+        IndexError: If the job has no such subworkflow or unit, or the unit reported no such property.
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     unit_flowchart_id = job["workflow"]["subworkflows"][subworkflow_index]["units"][unit_index]["flowchartId"]
     return endpoint.get_property(job["_id"], unit_flowchart_id, property_name)
@@ -78,6 +87,17 @@ def get_property_by_subworkflow_and_unit_indices(
 def get_properties_for_job(api_client: APIClient, job_id: str, property_name: Optional[str] = None) -> List[dict]:
     """
     Fetch properties for a job.
+
+    Args:
+        api_client (APIClient): API client instance carrying the authorization context.
+        job_id (str): Job ID.
+        property_name (str, optional): Property name, e.g. "total_energy"; all of the job's properties when None.
+
+    Returns:
+        list[dict]: Property data, one dict per property; a scalar property's `value` is in the unit named by its `units`.
+
+    Raises:
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     return api_client.properties.get_for_job(job_id, property_name)
 
@@ -91,7 +111,11 @@ def get_fermi_energy_properties_for_job(api_client: APIClient, job_id: str) -> L
         job_id (str): Job ID.
 
     Returns:
-        list[dict]: Fermi energy property data, empty when no unit of the job declares it.
+        list[dict]: Fermi energy property data, each `value` in the unit named by its `units`; empty when no
+            unit of the job declares it.
+
+    Raises:
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     unit_flowchart_id = job_get_fermi_energy_flowchart_id(api_client.jobs.get(job_id))
     if not unit_flowchart_id:

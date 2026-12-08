@@ -66,6 +66,10 @@ def create_job(
 
     Returns:
         Job: The created job.
+
+    Raises:
+        KeyError: If `materials_set` carries neither `slug` nor `name`.
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     configuration: Dict[str, Any] = {
         "_project": {"_id": project_id},
@@ -108,6 +112,9 @@ def find_job_for_material(
 
     Returns:
         dict, optional: The matching job, or None if none exists.
+
+    Raises:
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     existing = api_client.jobs.list(
         {
@@ -145,6 +152,9 @@ def find_job_for_material_with_property(
 
     Returns:
         dict, optional: The first matching job, or None if none exists.
+
+    Raises:
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     query: Dict[str, Any] = {"_material._id": material_id, "owner._id": owner_id, "status": "finished"}
     if tags:
@@ -162,6 +172,12 @@ def submit_jobs(endpoint: JobEndpoints, job_ids: List[str]) -> None:
     Args:
         endpoint (JobEndpoints): Job endpoint object from the Exabyte API Client.
         job_ids (list[str]): Job IDs to submit.
+
+    Returns:
+        None.
+
+    Raises:
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     for job_id in job_ids:
         endpoint.submit(job_id)
@@ -178,6 +194,10 @@ def get_convergence_series_for_job(api_client: APIClient, job_id: str, subworkfl
 
     Returns:
         List of dicts with keys "x", "parameter", "y".
+
+    Raises:
+        IndexError: If the job's workflow has no subworkflow at `subworkflow_index`.
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     finished_job = api_client.jobs.get(job_id)
     job_workflow = Workflow.create(finished_job["workflow"])
