@@ -17,29 +17,29 @@ from mat3ra.standata.materials import Materials
 from mat3ra.wode.tools.workflow import build_job_query_by_kgrid_and_unit_name
 
 OWNER_ID = "account-1"
-MATERIAL_SET_NAME = "H2+H"
-MATERIAL_SET_ID = "set-1"
+MATERIALS_SET_NAME = "H2+H"
+MATERIALS_SET_ID = "set-1"
 
 MATERIAL_INITIAL: Dict[str, Any] = {
     "_id": "m-initial",
     "name": "path-start",
     "isEntitySet": False,
-    "inSet": [{"_id": MATERIAL_SET_ID, "index": 0}],
+    "inSet": [{"_id": MATERIALS_SET_ID, "index": 0}],
 }
 MATERIAL_IMAGE: Dict[str, Any] = {
     "_id": "m-image",
     "name": "path-mid",
     "isEntitySet": False,
-    "inSet": [{"_id": MATERIAL_SET_ID, "index": 1}],
+    "inSet": [{"_id": MATERIALS_SET_ID, "index": 1}],
 }
 MATERIAL_FINAL: Dict[str, Any] = {
     "_id": "m-final",
     "name": "path-end",
     "isEntitySet": False,
-    "inSet": [{"_id": MATERIAL_SET_ID, "index": 2}],
+    "inSet": [{"_id": MATERIALS_SET_ID, "index": 2}],
 }
 ENTITY_SET: Dict[str, Any] = {
-    "_id": MATERIAL_SET_ID,
+    "_id": MATERIALS_SET_ID,
     "name": "H2+H",
     "isEntitySet": True,
     "entitySetType": "ordered",
@@ -67,39 +67,39 @@ def _client_with_list_responses(responses: List[List[Dict[str, Any]]]) -> MagicM
 def test_get_materials_set_by_name_returns_first_match():
     client = _client_with_list_responses([[ENTITY_SET]])
 
-    materials_set = get_materials_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME)
+    materials_set = get_materials_set_by_name(client, OWNER_ID, MATERIALS_SET_NAME)
 
-    assert materials_set["_id"] == MATERIAL_SET_ID
+    assert materials_set["_id"] == MATERIALS_SET_ID
     client.materials.list.assert_called_once_with(
         {
             "owner._id": OWNER_ID,
             "isEntitySet": True,
-            "name": {"$regex": re.escape(MATERIAL_SET_NAME), "$options": "i"},
+            "name": {"$regex": re.escape(MATERIALS_SET_NAME), "$options": "i"},
         }
     )
-    assert "+" in MATERIAL_SET_NAME
-    assert re.escape(MATERIAL_SET_NAME) != MATERIAL_SET_NAME
+    assert "+" in MATERIALS_SET_NAME
+    assert re.escape(MATERIALS_SET_NAME) != MATERIALS_SET_NAME
 
 
 def test_get_materials_set_by_name_raises_when_missing():
     client = _client_with_list_responses([[]])
 
     with pytest.raises(ValueError, match="No materials set matching"):
-        get_materials_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME)
+        get_materials_set_by_name(client, OWNER_ID, MATERIALS_SET_NAME)
 
 
 def test_get_materials_set_by_name_rejects_unordered_when_order_required():
     client = _client_with_list_responses([[{**ENTITY_SET, "entitySetType": "unordered"}]])
 
     with pytest.raises(ValueError, match="is 'unordered', not 'ordered'"):
-        get_materials_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME, require_ordered=True)
+        get_materials_set_by_name(client, OWNER_ID, MATERIALS_SET_NAME, require_ordered=True)
 
 
 def test_list_materials_for_set_by_name_rejects_unordered_when_order_required():
     client = _client_with_list_responses([[{**ENTITY_SET, "entitySetType": "unordered"}]])
 
     with pytest.raises(ValueError, match="is 'unordered', not 'ordered'"):
-        list_materials_for_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME, require_ordered=True)
+        list_materials_for_set_by_name(client, OWNER_ID, MATERIALS_SET_NAME, require_ordered=True)
     assert client.materials.list.call_count == 1
 
 
@@ -110,7 +110,7 @@ def test_list_materials_for_set_does_not_re_resolve_the_set():
 
     assert [material["_id"] for material in materials] == EXPECTED_ORDERED_IDS
     client.materials.list.assert_called_once_with(
-        {"owner._id": OWNER_ID, "inSet._id": MATERIAL_SET_ID, "isEntitySet": {"$ne": True}}
+        {"owner._id": OWNER_ID, "inSet._id": MATERIALS_SET_ID, "isEntitySet": {"$ne": True}}
     )
 
 
@@ -124,12 +124,12 @@ def test_list_materials_for_set_does_not_re_resolve_the_set():
 def test_list_materials_for_set_by_name_orders_by_inset_index(members, expected_ids):
     client = _client_with_list_responses([[ENTITY_SET], members])
 
-    materials = list_materials_for_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME)
+    materials = list_materials_for_set_by_name(client, OWNER_ID, MATERIALS_SET_NAME)
 
     assert [material["_id"] for material in materials] == expected_ids
     assert client.materials.list.call_args_list[1].args[0] == {
         "owner._id": OWNER_ID,
-        "inSet._id": MATERIAL_SET_ID,
+        "inSet._id": MATERIALS_SET_ID,
         "isEntitySet": {"$ne": True},
     }
 
@@ -151,15 +151,15 @@ def test_get_or_create_materials_set_creates_when_missing(is_ordered, expected_e
     materials_set = get_or_create_materials_set(
         client,
         OWNER_ID,
-        MATERIAL_SET_NAME,
+        MATERIALS_SET_NAME,
         materials,
         is_ordered=is_ordered,
     )
 
-    assert materials_set["_id"] == MATERIAL_SET_ID
+    assert materials_set["_id"] == MATERIALS_SET_ID
     client.materials.create_set.assert_called_once_with(
         {
-            "name": MATERIAL_SET_NAME,
+            "name": MATERIALS_SET_NAME,
             "owner": {"_id": OWNER_ID},
             "entitySetType": expected_entity_set_type,
         }
@@ -167,7 +167,7 @@ def test_get_or_create_materials_set_creates_when_missing(is_ordered, expected_e
     assert client.materials.move_to_set.call_args_list[0].args == (
         materials[0].id,
         "",
-        MATERIAL_SET_ID,
+        MATERIALS_SET_ID,
     )
 
 
@@ -178,17 +178,17 @@ def test_get_or_create_materials_set_reuses_when_found():
     materials_set = get_or_create_materials_set(
         client,
         OWNER_ID,
-        MATERIAL_SET_NAME,
+        MATERIALS_SET_NAME,
         materials,
         is_ordered=True,
     )
 
-    assert materials_set["_id"] == MATERIAL_SET_ID
+    assert materials_set["_id"] == MATERIALS_SET_ID
     client.materials.create_set.assert_not_called()
     assert client.materials.move_to_set.call_args_list[0].args == (
         materials[0].id,
         "",
-        MATERIAL_SET_ID,
+        MATERIALS_SET_ID,
     )
 
 
@@ -200,7 +200,7 @@ def test_get_or_create_materials_set_rejects_reuse_with_mismatched_type():
         get_or_create_materials_set(
             client,
             OWNER_ID,
-            MATERIAL_SET_NAME,
+            MATERIALS_SET_NAME,
             MATERIALS,
             is_ordered=True,
         )
@@ -214,7 +214,7 @@ def test_get_or_create_materials_set_ordered_requires_two_materials():
         get_or_create_materials_set(
             client,
             OWNER_ID,
-            MATERIAL_SET_NAME,
+            MATERIALS_SET_NAME,
             MATERIALS[:1],
             is_ordered=True,
         )
@@ -228,7 +228,7 @@ def test_get_or_create_materials_set_requires_one_material():
         get_or_create_materials_set(
             client,
             OWNER_ID,
-            MATERIAL_SET_NAME,
+            MATERIALS_SET_NAME,
             [],
             is_ordered=False,
         )
