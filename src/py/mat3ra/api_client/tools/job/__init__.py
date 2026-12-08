@@ -173,9 +173,6 @@ def submit_jobs(endpoint: JobEndpoints, job_ids: List[str]) -> None:
         endpoint (JobEndpoints): Job endpoint object from the Exabyte API Client.
         job_ids (list[str]): Job IDs to submit.
 
-    Returns:
-        None.
-
     Raises:
         requests.HTTPError, APIError: If the platform answers with an error.
     """

@@ -41,9 +41,6 @@ async def write_token_cache(cache: dict) -> None:
     Args:
         cache (dict): Token entries keyed by OIDC URL.
 
-    Returns:
-        None.
-
     Raises:
         OSError: If the directory or the file cannot be written.
         TypeError: If `cache` is not JSON serializable.
@@ -60,9 +57,6 @@ def add_token_to_cache(cache: dict, oidc_url: str, token_data: dict) -> None:
         cache (dict): Token entries keyed by OIDC URL; changed in place.
         oidc_url (str): OIDC URL the token was issued by.
         token_data (dict): Token response; `expires_in` seconds (default 3600) set `expires_at`.
-
-    Returns:
-        None.
 
     Raises:
         Does not raise.
@@ -98,9 +92,6 @@ def store_token_data_in_environment(token_data: dict) -> None:
 
     Args:
         token_data (dict): Token response.
-
-    Returns:
-        None.
 
     Raises:
         KeyError: If `token_data` has no `access_token`.
