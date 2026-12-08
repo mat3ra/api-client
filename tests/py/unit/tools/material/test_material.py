@@ -5,11 +5,11 @@ from unittest.mock import MagicMock
 
 import pytest
 from mat3ra.api_client.tools.material import (
-    find_material_set,
+    get_materials_set_by_name,
     find_relaxed_material,
     get_final_structure_for_job,
     get_or_create_materials_set,
-    list_materials_by_set,
+    list_materials_in_set_by_name,
     list_materials_in_set,
 )
 from mat3ra.made.material import Material, defaultMaterialConfig
@@ -67,7 +67,7 @@ def _client_with_list_responses(responses: List[List[Dict[str, Any]]]) -> MagicM
 def test_find_material_set_returns_first_match():
     client = _client_with_list_responses([[ENTITY_SET]])
 
-    material_set = find_material_set(client, OWNER_ID, MATERIAL_SET_NAME)
+    material_set = get_materials_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME)
 
     assert material_set["_id"] == MATERIAL_SET_ID
     client.materials.list.assert_called_once_with(
@@ -85,21 +85,21 @@ def test_find_material_set_raises_when_missing():
     client = _client_with_list_responses([[]])
 
     with pytest.raises(ValueError, match="No material set matching"):
-        find_material_set(client, OWNER_ID, MATERIAL_SET_NAME)
+        get_materials_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME)
 
 
 def test_find_material_set_rejects_unordered_when_order_required():
     client = _client_with_list_responses([[{**ENTITY_SET, "entitySetType": "unordered"}]])
 
     with pytest.raises(ValueError, match="is 'unordered', not 'ordered'"):
-        find_material_set(client, OWNER_ID, MATERIAL_SET_NAME, require_ordered=True)
+        get_materials_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME, require_ordered=True)
 
 
 def test_list_materials_by_set_rejects_unordered_when_order_required():
     client = _client_with_list_responses([[{**ENTITY_SET, "entitySetType": "unordered"}]])
 
     with pytest.raises(ValueError, match="is 'unordered', not 'ordered'"):
-        list_materials_by_set(client, OWNER_ID, MATERIAL_SET_NAME, require_ordered=True)
+        list_materials_in_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME, require_ordered=True)
     assert client.materials.list.call_count == 1
 
 
@@ -124,7 +124,7 @@ def test_list_materials_in_set_does_not_re_resolve_the_set():
 def test_list_materials_by_set_orders_by_inset_index(members, expected_ids):
     client = _client_with_list_responses([[ENTITY_SET], members])
 
-    materials = list_materials_by_set(client, OWNER_ID, MATERIAL_SET_NAME)
+    materials = list_materials_in_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME)
 
     assert [material["_id"] for material in materials] == expected_ids
     assert client.materials.list.call_args_list[1].args[0] == {
@@ -363,7 +363,10 @@ def test_find_relaxed_material_matches_the_relaxation_kgrid():
 
     assert relaxed is not None
     assert relaxed.name == "B-vacancy h-BN relaxed"
-    assert build_job_query_by_kgrid_and_unit_name([4, 4, 4], "pw_vc-relax").items() <= client.jobs.list.call_args.args[0].items()
+    assert (
+        build_job_query_by_kgrid_and_unit_name([4, 4, 4], "pw_vc-relax").items()
+        <= client.jobs.list.call_args.args[0].items()
+    )
 
 
 JOB_ID = "job-1"

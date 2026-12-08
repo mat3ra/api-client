@@ -18,14 +18,14 @@ from .settings import (
 )
 
 
-async def read() -> dict:
+async def read_token_cache() -> dict:
     try:
         return json.loads(get_file_content(OIDC_TOKEN_CACHE_FILENAME))
     except json.JSONDecodeError:
         return {}
 
 
-async def write(cache: dict) -> None:
+async def write_token_cache(cache: dict) -> None:
     os.makedirs(os.path.dirname(OIDC_TOKEN_CACHE_FILENAME), exist_ok=True)
     write_file_content(OIDC_TOKEN_CACHE_FILENAME, json.dumps(cache))
 

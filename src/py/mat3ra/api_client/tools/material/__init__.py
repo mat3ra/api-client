@@ -25,7 +25,7 @@ def _index_in_set(material: Dict[str, Any], material_set_id: str) -> float:
     return float("inf")
 
 
-def find_material_set(
+def get_materials_set_by_name(
     api_client: APIClient,
     owner_id: str,
     material_set_name: str,
@@ -82,14 +82,14 @@ def list_materials_in_set(api_client: APIClient, owner_id: str, material_set: Di
     return sorted(members, key=lambda material: _index_in_set(material, material_set_id))
 
 
-def list_materials_by_set(
+def list_materials_in_set_by_name(
     api_client: APIClient,
     owner_id: str,
     material_set_name: str,
     require_ordered: bool = False,
 ) -> List[Dict[str, Any]]:
     """Resolve a materials set by name and list its members in path order."""
-    material_set = find_material_set(api_client, owner_id, material_set_name, require_ordered=require_ordered)
+    material_set = get_materials_set_by_name(api_client, owner_id, material_set_name, require_ordered=require_ordered)
     return list_materials_in_set(api_client, owner_id, material_set)
 
 
@@ -128,7 +128,7 @@ def get_or_create_materials_set(
 
     entity_set_type = ORDERED_ENTITY_SET_TYPE if is_ordered else UNORDERED_ENTITY_SET_TYPE
     try:
-        materials_set: Optional[Dict[str, Any]] = find_material_set(api_client, owner_id, material_set_name)
+        materials_set: Optional[Dict[str, Any]] = get_materials_set_by_name(api_client, owner_id, material_set_name)
     except ValueError:
         materials_set = None
 
@@ -197,8 +197,8 @@ def find_relaxed_material(
         api_client (APIClient): API client instance carrying the authorization context.
         material: mat3ra-made Material object (must have a .hash property).
         owner_id (str): Account ID under which to search.
-        kgrid (List[int], optional): Exact k-grid dimensions the relaxation ran on; None for no condition.
-        unit_name (str): Name of the relaxation unit, e.g. "pw_vc-relax".
+        kgrid (List[int], optional): Exact k-grid dimensions the job's `unit_name` unit ran on; None for no condition.
+        unit_name (str): Name of the unit the k-grid was set on; any job on the material qualifies when `kgrid` is None.
 
     Returns:
         Material, optional: The relaxed structure, or None if none exists.

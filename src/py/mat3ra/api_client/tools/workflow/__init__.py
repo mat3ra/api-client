@@ -2,20 +2,20 @@ from mat3ra.api_client import APIClient, BankWorkflowEndpoints
 from mat3ra.wode import Workflow
 
 
-def copy_bank_workflow_by_system_name(endpoint: BankWorkflowEndpoints, system_name: str, account_id: str) -> dict:
+def copy_bank_workflow_by_system_name(endpoint: BankWorkflowEndpoints, system_name: str, owner_id: str) -> str:
     """
     Copies a bank workflow with given system name into the account's workflows.
 
     Args:
         endpoint (BankWorkflowEndpoints): an instance of BankWorkflowEndpoints class
         system_name (str): workflow system name.
-        account_id (str): ID of account to copy the bank workflow into.
+        owner_id (str): ID of account to copy the bank workflow into.
 
     Returns:
-        dict: new account's workflow
+        str: ID of the new account workflow
     """
     bank_workflow_id = endpoint.list({"systemName": system_name})[0]["_id"]
-    return endpoint.copy(bank_workflow_id, account_id)["_id"]
+    return endpoint.copy(bank_workflow_id, owner_id)["_id"]
 
 
 def get_or_create_workflow(api_client: APIClient, workflow: Workflow, owner_id: str) -> Workflow:

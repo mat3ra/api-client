@@ -97,7 +97,7 @@ def find_total_energy_for_material(
     return properties[0] if properties else None
 
 
-def get_property_by_subworkflow_and_unit_indicies(
+def get_property_by_subworkflow_and_unit_indices(
     endpoint: PropertiesEndpoints, property_name: str, job: dict, subworkflow_index: int, unit_index: int
 ) -> dict:
     """

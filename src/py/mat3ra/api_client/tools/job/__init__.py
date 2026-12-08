@@ -63,7 +63,7 @@ def create_job(
     workflow: Workflow,
     project_id: str,
     owner_id: str,
-    prefix: str,
+    name: str,
     compute: Compute,
     materials_set: Optional[Dict[str, Any]] = None,
     tags: Optional[List[str]] = None,
@@ -77,7 +77,7 @@ def create_job(
         workflow (Workflow): Workflow of the job.
         project_id (str): Project ID.
         owner_id (str): Account ID.
-        prefix (str): Job name prefix.
+        name (str): Job name.
         compute (Compute): Compute configuration.
         materials_set (dict, optional): Ordered/unordered materials set document
             (same contract as the job designer `_materialsSet`).
@@ -89,7 +89,7 @@ def create_job(
     configuration: Dict[str, Any] = {
         "_project": {"_id": project_id},
         "owner": {"_id": owner_id},
-        "name": prefix,
+        "name": name,
         "compute": compute.to_dict(),
     }
 
@@ -186,7 +186,7 @@ def submit_jobs(endpoint: JobEndpoints, job_ids: List[str]) -> None:
         endpoint.submit(job_id)
 
 
-def get_convergence_series(client: APIClient, job_id: str, subworkflow_index: int = 0) -> List[dict]:
+def get_convergence_series_for_job(client: APIClient, job_id: str, subworkflow_index: int = 0) -> List[dict]:
     """
     Returns the convergence series from a finished convergence job.
 
