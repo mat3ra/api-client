@@ -167,19 +167,19 @@ def submit_jobs(endpoint: JobEndpoints, job_ids: List[str]) -> None:
         endpoint.submit(job_id)
 
 
-def get_convergence_series_for_job(client: APIClient, job_id: str, subworkflow_index: int = 0) -> List[dict]:
+def get_convergence_series_for_job(api_client: APIClient, job_id: str, subworkflow_index: int = 0) -> List[dict]:
     """
     Returns the convergence series from a finished convergence job.
 
     Args:
-        client: API client instance.
+        api_client: API client instance.
         job_id: ID of the finished convergence job.
         subworkflow_index: Index of the convergence subworkflow (default 0).
 
     Returns:
         List of dicts with keys "x", "parameter", "y".
     """
-    finished_job = client.jobs.get(job_id)
+    finished_job = api_client.jobs.get(job_id)
     job_workflow = Workflow.create(finished_job["workflow"])
     subworkflow = job_workflow.subworkflows[subworkflow_index]
     return subworkflow.convergence_series(finished_job.get("scopeTrack"))
