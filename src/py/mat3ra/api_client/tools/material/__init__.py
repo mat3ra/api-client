@@ -5,7 +5,7 @@ from mat3ra.api_client import APIClient
 from mat3ra.made.material import Material
 from mat3ra.prode import PropertyName
 from mat3ra.wode.tools.espresso import PW_SCF_UNIT_NAME
-from mat3ra.wode.tools.workflow import get_kgrid_query
+from mat3ra.wode.tools.workflow import build_job_query_by_kgrid_and_unit_name
 
 from ..property import get_properties_for_job
 
@@ -208,7 +208,7 @@ def find_relaxed_material(
         for existing_material in api_client.materials.list({"hash": material.hash, "owner._id": owner_id})
     ]
     query = {"_material._id": {"$in": ids}, "owner._id": owner_id, "status": "finished"}
-    for job in api_client.jobs.list({**query, **get_kgrid_query(kgrid, unit_name)}):
+    for job in api_client.jobs.list({**query, **build_job_query_by_kgrid_and_unit_name(kgrid, unit_name)}):
         properties = api_client.properties.get_for_job(job["_id"], PropertyName.non_scalar.final_structure.value)
         if not properties:
             continue

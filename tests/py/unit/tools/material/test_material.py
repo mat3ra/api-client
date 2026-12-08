@@ -14,7 +14,7 @@ from mat3ra.api_client.tools.material import (
 )
 from mat3ra.made.material import Material, defaultMaterialConfig
 from mat3ra.standata.materials import Materials
-from mat3ra.wode.tools.workflow import get_kgrid_query
+from mat3ra.wode.tools.workflow import build_job_query_by_kgrid_and_unit_name
 
 OWNER_ID = "account-1"
 MATERIAL_SET_NAME = "H2+H"
@@ -363,7 +363,7 @@ def test_find_relaxed_material_matches_the_relaxation_kgrid():
 
     assert relaxed is not None
     assert relaxed.name == "B-vacancy h-BN relaxed"
-    assert get_kgrid_query([4, 4, 4], "pw_vc-relax").items() <= client.jobs.list.call_args.args[0].items()
+    assert build_job_query_by_kgrid_and_unit_name([4, 4, 4], "pw_vc-relax").items() <= client.jobs.list.call_args.args[0].items()
 
 
 JOB_ID = "job-1"
