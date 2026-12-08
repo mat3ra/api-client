@@ -64,7 +64,7 @@ def _client_with_list_responses(responses: List[List[Dict[str, Any]]]) -> MagicM
     return client
 
 
-def test_find_material_set_returns_first_match():
+def test_get_materials_set_by_name_returns_first_match():
     client = _client_with_list_responses([[ENTITY_SET]])
 
     material_set = get_materials_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME)
@@ -81,21 +81,21 @@ def test_find_material_set_returns_first_match():
     assert re.escape(MATERIAL_SET_NAME) != MATERIAL_SET_NAME
 
 
-def test_find_material_set_raises_when_missing():
+def test_get_materials_set_by_name_raises_when_missing():
     client = _client_with_list_responses([[]])
 
     with pytest.raises(ValueError, match="No material set matching"):
         get_materials_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME)
 
 
-def test_find_material_set_rejects_unordered_when_order_required():
+def test_get_materials_set_by_name_rejects_unordered_when_order_required():
     client = _client_with_list_responses([[{**ENTITY_SET, "entitySetType": "unordered"}]])
 
     with pytest.raises(ValueError, match="is 'unordered', not 'ordered'"):
         get_materials_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME, require_ordered=True)
 
 
-def test_list_materials_by_set_rejects_unordered_when_order_required():
+def test_list_materials_in_set_by_name_rejects_unordered_when_order_required():
     client = _client_with_list_responses([[{**ENTITY_SET, "entitySetType": "unordered"}]])
 
     with pytest.raises(ValueError, match="is 'unordered', not 'ordered'"):
@@ -121,7 +121,7 @@ def test_list_materials_in_set_does_not_re_resolve_the_set():
         ([MATERIAL_INITIAL], EXPECTED_SINGLE_MEMBER_IDS),
     ],
 )
-def test_list_materials_by_set_orders_by_inset_index(members, expected_ids):
+def test_list_materials_in_set_by_name_orders_by_inset_index(members, expected_ids):
     client = _client_with_list_responses([[ENTITY_SET], members])
 
     materials = list_materials_in_set_by_name(client, OWNER_ID, MATERIAL_SET_NAME)
