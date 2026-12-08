@@ -2,7 +2,7 @@ import requests
 from mat3ra.api_client import APIEnv, build_oidc_base_url
 
 
-def get_oidc_base_url() -> str:
+def build_oidc_base_url_for_environment() -> str:
     """
     Builds the OIDC base URL of the platform named by the API_HOST, API_PORT and API_SECURE environment variables.
 
