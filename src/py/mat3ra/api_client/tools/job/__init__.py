@@ -1,4 +1,3 @@
-import urllib.request
 from typing import Any, Dict, Iterable, List, Optional
 
 from mat3ra.api_client import APIClient, JobEndpoints
@@ -7,27 +6,9 @@ from mat3ra.jode import Job
 from mat3ra.made.material import Material
 from mat3ra.wode import Workflow
 from mat3ra.wode.tools.espresso import PW_SCF_UNIT_NAME
-from mat3ra.wode.tools.workflow import get_kgrid_query
+from mat3ra.wode.tools.workflow import build_job_query_by_kgrid_and_unit_name
 
 MATERIALS_SET_ENTITY_CLASS = "Material"
-
-
-def save_files(job_id: str, job_endpoint: JobEndpoints, filename_on_cloud: str, filename_on_disk: str) -> None:
-    """
-    Saves a file to disk, overwriting any files with the same name as filename_on_disk.
-
-    Args:
-        job_id (str): ID of the job
-        job_endpoint (JobEndpoints): Job endpoint object from the Exabyte API Client
-        filename_on_cloud (str): Name of the file on the server
-        filename_on_disk (str): Name the file will be saved to
-    """
-    files = job_endpoint.list_files(job_id)
-    file_metadata = next(file for file in files if filename_on_cloud in file["key"])
-    signed_url = file_metadata["signedUrl"]
-    server_response = urllib.request.urlopen(signed_url)
-    with open(filename_on_disk, "wb") as output_file:
-        output_file.write(server_response.read())
 
 
 def _materials_set_reference(materials_set: Dict[str, Any]) -> Dict[str, str]:
@@ -63,7 +44,7 @@ def create_job(
     workflow: Workflow,
     project_id: str,
     owner_id: str,
-    prefix: str,
+    name: str,
     compute: Compute,
     materials_set: Optional[Dict[str, Any]] = None,
     tags: Optional[List[str]] = None,
@@ -77,7 +58,7 @@ def create_job(
         workflow (Workflow): Workflow of the job.
         project_id (str): Project ID.
         owner_id (str): Account ID.
-        prefix (str): Job name prefix.
+        name (str): Job name.
         compute (Compute): Compute configuration.
         materials_set (dict, optional): Ordered/unordered materials set document
             (same contract as the job designer `_materialsSet`).
@@ -85,11 +66,15 @@ def create_job(
 
     Returns:
         Job: The created job.
+
+    Raises:
+        KeyError: If `materials_set` carries neither `slug` nor `name`.
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     configuration: Dict[str, Any] = {
         "_project": {"_id": project_id},
         "owner": {"_id": owner_id},
-        "name": prefix,
+        "name": name,
         "compute": compute.to_dict(),
     }
 
@@ -127,6 +112,9 @@ def find_job_for_material(
 
     Returns:
         dict, optional: The matching job, or None if none exists.
+
+    Raises:
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     existing = api_client.jobs.list(
         {
@@ -134,7 +122,7 @@ def find_job_for_material(
             "owner._id": owner_id,
             "workflow.name": workflow_name,
             "status": {"$in": list(statuses)},
-            **get_kgrid_query(kgrid, unit_name),
+            **build_job_query_by_kgrid_and_unit_name(kgrid, unit_name),
         },
         {"limit": 1},
     )
@@ -164,11 +152,14 @@ def find_job_for_material_with_property(
 
     Returns:
         dict, optional: The first matching job, or None if none exists.
+
+    Raises:
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     query: Dict[str, Any] = {"_material._id": material_id, "owner._id": owner_id, "status": "finished"}
     if tags:
         query["tags"] = {"$all": list(tags)}
-    jobs = api_client.jobs.list({**query, **get_kgrid_query(kgrid, PW_SCF_UNIT_NAME)})
+    jobs = api_client.jobs.list({**query, **build_job_query_by_kgrid_and_unit_name(kgrid, PW_SCF_UNIT_NAME)})
     return next(
         (job for job in jobs if api_client.properties.get_for_job(job["_id"], property_name=property_name)), None
     )
@@ -181,24 +172,31 @@ def submit_jobs(endpoint: JobEndpoints, job_ids: List[str]) -> None:
     Args:
         endpoint (JobEndpoints): Job endpoint object from the Exabyte API Client.
         job_ids (list[str]): Job IDs to submit.
+
+    Raises:
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
     for job_id in job_ids:
         endpoint.submit(job_id)
 
 
-def get_convergence_series(client: APIClient, job_id: str, subworkflow_index: int = 0) -> List[dict]:
+def get_convergence_series_for_job(api_client: APIClient, job_id: str, subworkflow_index: int = 0) -> List[dict]:
     """
     Returns the convergence series from a finished convergence job.
 
     Args:
-        client: API client instance.
+        api_client: API client instance.
         job_id: ID of the finished convergence job.
         subworkflow_index: Index of the convergence subworkflow (default 0).
 
     Returns:
         List of dicts with keys "x", "parameter", "y".
+
+    Raises:
+        IndexError: If the job's workflow has no subworkflow at `subworkflow_index`.
+        requests.HTTPError, APIError: If the platform answers with an error.
     """
-    finished_job = client.jobs.get(job_id)
+    finished_job = api_client.jobs.get(job_id)
     job_workflow = Workflow.create(finished_job["workflow"])
     subworkflow = job_workflow.subworkflows[subworkflow_index]
     return subworkflow.convergence_series(finished_job.get("scopeTrack"))

@@ -2,7 +2,16 @@ import requests
 from mat3ra.api_client import APIEnv, build_oidc_base_url
 
 
-def get_oidc_base_url() -> str:
+def build_oidc_base_url_from_env() -> str:
+    """
+    Builds the OIDC base URL of the platform named by the API_HOST, API_PORT and API_SECURE environment variables.
+
+    Returns:
+        str: The OIDC base URL.
+
+    Raises:
+        pydantic.ValidationError: If one of those variables has a value of the wrong type, e.g. a non-numeric API_PORT.
+    """
     environment = APIEnv.from_env()
     return build_oidc_base_url(environment.host, environment.port, environment.secure)
 
@@ -19,6 +28,11 @@ def request_device_flow_state(oidc_base_url: str, client_id: str, scope: str) ->
     Returns:
         A dict with device_code, user_code, verification_uri_complete,
         polling_interval_seconds, expires_in_seconds.
+
+    Raises:
+        requests.HTTPError: If the device authorization endpoint answers with an error status.
+        requests.RequestException: If the request fails or times out.
+        KeyError: If the response carries no device_code, user_code or verification_uri.
     """
     device_response = requests.post(
         f"{oidc_base_url}/device/auth",
