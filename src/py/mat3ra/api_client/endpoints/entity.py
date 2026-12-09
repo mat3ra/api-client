@@ -1,4 +1,5 @@
 import json
+from typing import Optional
 
 from . import BaseEndpoint
 from .enums import DEFAULT_API_VERSION, SECURE
@@ -28,7 +29,7 @@ class EntityEndpoint(BaseEndpoint):
         self.name = None
         self.headers = self.get_headers(account_id, auth_token)
 
-    def list(self, query=None, projection=None):
+    def list(self, query: Optional[dict] = None, projection: Optional[dict] = None):
         """
         Returns a list of entities.
 
@@ -42,7 +43,7 @@ class EntityEndpoint(BaseEndpoint):
         params = {"query": json.dumps(query or {}), "projection": json.dumps(projection or {})}
         return self.request("GET", self.name, params=params, headers=self.headers)
 
-    def get(self, id_):
+    def get(self, id_: str):
         """
         Returns a entity with given ID.
 
@@ -54,7 +55,7 @@ class EntityEndpoint(BaseEndpoint):
         """
         return self.request("GET", "/".join((self.name, id_)), headers=self.headers)
 
-    def delete(self, id_):
+    def delete(self, id_: str):
         """
         Deletes a given entity.
 
@@ -63,7 +64,7 @@ class EntityEndpoint(BaseEndpoint):
         """
         return self.request("DELETE", "/".join((self.name, id_)), headers=self.headers)
 
-    def update(self, id_, modifier, parameters=None):
+    def update(self, id_: str, modifier: dict, parameters: Optional[dict] = None):
         """
         Updates a entity with given ID.
 
@@ -78,7 +79,7 @@ class EntityEndpoint(BaseEndpoint):
         return self.request("PATCH", "/".join((self.name, id_)), data=json.dumps(modifier), headers=self.headers,
                             params=parameters)
 
-    def create(self, config, owner_id=None):
+    def create(self, config: dict, owner_id: Optional[str] = None):
         """
         Creates a new entity.
 
@@ -93,7 +94,7 @@ class EntityEndpoint(BaseEndpoint):
             config["owner"] = {"_id": owner_id}
         return self.request("PUT", "/".join((self.name, "create")), data=json.dumps(config), headers=self.headers)
 
-    def copy(self, id_):
+    def copy(self, id_: str):
         """
         Copies a entity with given ID.
 

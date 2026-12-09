@@ -1,3 +1,5 @@
+from typing import Optional
+
 from .entity import EntityEndpoint
 from .enums import DEFAULT_API_VERSION, SECURE
 
@@ -71,7 +73,7 @@ class PropertiesEndpoints(BasePropertiesEndpoints):
             units[unit_id].append(prop["data"]["name"])
         return [{"unit_id": unit_id, "properties": names} for unit_id, names in units.items()]
 
-    def get_for_job(self, job_id, property_name=None, unit_id=None):
+    def get_for_job(self, job_id: str, property_name: Optional[str] = None, unit_id: Optional[str] = None):
         """
         Get property data for a job, optionally filtered by property name and/or unit.
 

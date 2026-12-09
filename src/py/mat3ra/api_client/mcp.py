@@ -1,0 +1,62 @@
+import inspect
+from typing import Callable, List
+
+from .client import APIClient
+from .endpoints.bank_materials import BankMaterialEndpoints
+from .endpoints.bank_workflows import BankWorkflowEndpoints
+from .endpoints.charges import ChargeEndpoints
+from .endpoints.clusters import ClustersEndpoint
+from .endpoints.jobs import JobEndpoints
+from .endpoints.materials import MaterialEndpoints
+from .endpoints.projects import ProjectEndpoints
+from .endpoints.properties import PropertiesEndpoints
+from .endpoints.workflows import WorkflowEndpoints
+
+OPERATIONS = [
+    ("materials", MaterialEndpoints.list),
+    ("materials", MaterialEndpoints.get),
+    ("materials", MaterialEndpoints.create),
+    ("materials", MaterialEndpoints.update),
+    ("materials", MaterialEndpoints.delete),
+    ("materials", MaterialEndpoints.copy),
+    ("materials", MaterialEndpoints.import_from_file),
+    ("materials", MaterialEndpoints.create_set),
+    ("materials", MaterialEndpoints.move_to_set),
+    ("bank_materials", BankMaterialEndpoints.list),
+    ("bank_materials", BankMaterialEndpoints.copy),
+    ("bank_workflows", BankWorkflowEndpoints.list),
+    ("bank_workflows", BankWorkflowEndpoints.copy),
+    ("workflows", WorkflowEndpoints.list),
+    ("workflows", WorkflowEndpoints.get),
+    ("workflows", WorkflowEndpoints.create),
+    ("workflows", WorkflowEndpoints.update),
+    ("workflows", WorkflowEndpoints.copy),
+    ("jobs", JobEndpoints.build_compute_config),
+    ("jobs", JobEndpoints.create_by_ids),
+    ("jobs", JobEndpoints.get),
+    ("jobs", JobEndpoints.update),
+    ("jobs", JobEndpoints.submit),
+    ("jobs", JobEndpoints.terminate),
+    ("jobs", JobEndpoints.list_files),
+    ("jobs", JobEndpoints.create_set),
+    ("jobs", JobEndpoints.move_to_set),
+    ("properties", PropertiesEndpoints.get_for_job),
+    ("charges", ChargeEndpoints.get_by_job),
+    ("projects", ProjectEndpoints.list),
+    ("clusters", ClustersEndpoint.list),
+]
+
+
+def build_tool(get_client: Callable[[], APIClient], endpoint: str, method: Callable) -> Callable:
+    def tool(**kwargs):
+        return getattr(getattr(get_client(), endpoint), method.__name__)(**kwargs)
+
+    parameters = list(inspect.signature(method).parameters.values())[1:]
+    tool.__signature__ = inspect.Signature(parameters)
+    tool.__name__ = f"{endpoint}_{method.__name__}"
+    tool.__doc__ = method.__doc__
+    return tool
+
+
+def get_tools(get_client: Callable[[], APIClient]) -> List[Callable]:
+    return [build_tool(get_client, endpoint, method) for endpoint, method in OPERATIONS]

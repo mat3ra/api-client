@@ -1,4 +1,5 @@
 import json
+from typing import Optional
 from .entity import EntityEndpoint
 from .enums import DEFAULT_API_VERSION, SECURE
 from ..utils.http import BaseConnection
@@ -29,7 +30,9 @@ class MaterialEndpoints(EntitySetEndpointsMixin, DefaultableEntityEndpointsMixin
         super(MaterialEndpoints, self).__init__(host, port, account_id, auth_token, version, secure, **kwargs)
         self.name = "materials"
 
-    def import_from_file(self, name, content, owner_id=None, format="poscar", tags=()):
+    def import_from_file(
+        self, name: str, content: str, owner_id: Optional[str] = None, format: str = "poscar", tags: tuple = ()
+    ):
         """
         Imports a material from the given file.
 
