@@ -35,7 +35,8 @@ class EntityEndpoint(BaseEndpoint):
 
         Args:
             query (dict): Mongo query. Defaults to {}.
-            projection (dict): Mongo projection. Defaults to {}.
+            projection (dict): {"fields": {...}, "limit": n, "skip": n, "sort": {...}}. Defaults to {}.
+                With "fields" (1 to include, 0 to exclude), a material's basis and metadata are returned as stored.
 
         Returns:
             list[dict]
