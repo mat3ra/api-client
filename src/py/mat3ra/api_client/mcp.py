@@ -48,11 +48,17 @@ OPERATIONS = [
 ]
 
 
-def call_client_method(get_client: Callable[[], APIClient], endpoint: str, method_name: str, **kwargs):
+def call_client_method(get_client: Callable[[], APIClient], endpoint: str, method_name: str, /, **kwargs):
+    """
+    Calls the method on the client that `get_client` returns when the tool runs, so tools exist before any client does.
+    """
     return getattr(getattr(get_client(), endpoint), method_name)(**kwargs)
 
 
 def build_tool(get_client: Callable[[], APIClient], endpoint: str, method: Callable) -> Callable:
+    """
+    Returns a function named `<endpoint>_<method>` with the method's signature (without `self`) and docstring.
+    """
     tool = functools.partial(call_client_method, get_client, endpoint, method.__name__)
     tool.__signature__ = inspect.Signature(list(inspect.signature(method).parameters.values())[1:])
     tool.__name__ = f"{endpoint}_{method.__name__}"
