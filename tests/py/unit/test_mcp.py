@@ -13,6 +13,10 @@ def test_get_tools(operation, tool):
     assert tool.__name__ == f"{endpoint}_{method.__name__}"
     assert list(inspect.signature(tool).parameters.values()) == list(inspect.signature(method).parameters.values())[1:]
     assert tool.__doc__ == method.__doc__
+    assert all(
+        parameter.annotation is not inspect.Parameter.empty and not parameter.name.startswith("_")
+        for parameter in inspect.signature(tool).parameters.values()
+    )
 
 
 def test_tool_calls_the_client_method():
