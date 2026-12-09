@@ -1,4 +1,5 @@
 import json
+from typing import List, Optional
 
 from .entity import EntityEndpoint
 from .enums import DEFAULT_API_VERSION, SECURE
@@ -47,7 +48,7 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
             config = {**config, "workflow": workflow_document}
         return super(JobEndpoints, self).create(config, owner_id)
 
-    def submit(self, id_):
+    def submit(self, id_: str):
         """
         Submits a given job.
 
@@ -63,16 +64,16 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
         Args:
             id_ (str): job ID.
         """
-        self.request("POST", "/".join((self.name, id_, "submit")), headers=self.headers)
+        self.request("POST", "/".join((self.name, id_, "purge")), headers=self.headers)
 
-    def terminate(self, id_):
+    def terminate(self, id_: str):
         """
         Terminates a given job.
 
         Args:
             id_ (str): job ID.
         """
-        self.request("POST", "/".join((self.name, id_, "submit")), headers=self.headers)
+        self.request("POST", "/".join((self.name, id_, "terminate")), headers=self.headers)
 
     def build_config(self, material_ids, workflow_id, project_id, owner_id, name, compute=None,
                      is_multi_material=False):
@@ -94,9 +95,11 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
         config = {
             "_project": {"_id": project_id},
             "workflow": {"_id": workflow_id},
-            "owner": {"_id": owner_id},
             "name": name,
         }
+
+        if owner_id:
+            config["owner"] = {"_id": owner_id}
 
         if compute:
             config.update({"compute": compute})
@@ -106,7 +109,15 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
             config.update({"_material": {"_id": material_ids[0]}})
         return config
 
-    def build_compute_config(self, cluster, ppn=1, nodes=1, queue="D", time_limit="01:00:00", notify="abe"):
+    def build_compute_config(
+        self,
+        cluster: str,
+        ppn: int = 1,
+        nodes: int = 1,
+        queue: str = "D",
+        time_limit: str = "01:00:00",
+        notify: str = "abe",
+    ):
         """
         Returns job compute configuration.
 
@@ -131,17 +142,25 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
             "arguments": {},
         }
 
-    def create_by_ids(self, materials, workflow_id, project_id, prefix, owner_id=None, compute=None):
+    def create_by_ids(
+        self,
+        materials: List[dict],
+        workflow_id: str,
+        project_id: str,
+        prefix: str,
+        owner_id: Optional[str] = None,
+        compute: Optional[dict] = None,
+    ):
         """
         Creates jobs from the given materials
 
         Args:
-            materials (list[dict]): list of materials.
+            materials (list[dict]): list of materials, each a dict with `_id` and `formula`.
             workflow_id (str): workflow ID.
-            project_id (str): project ID.
+            project_id (str): project ID, from the projects list.
             prefix (str): job prefix.
-            owner_id (str, optional): owner ID.
-            compute (dict, optional): compute configuration.
+            owner_id (str, optional): owner ID. Jobs are created under user's default account if not specified.
+            compute (dict, optional): compute configuration, from `build_compute_config`.
 
         Returns:
             list: List of created jobs.
@@ -168,7 +187,7 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
         response = self.request("POST", "/".join((self.name, id_, "presigned-urls")), data=data, headers=self.headers)
         return response["presignedURLs"]
 
-    def list_files(self, id_):
+    def list_files(self, id_: str):
         """
         Returns a list of job files.
 

@@ -90,3 +90,15 @@ class EndpointJobsUnitTest(EntityEndpointsUnitTest):
 
         self.assertEqual(jobs, [{"_id": "job"}])
         self.assertEqual(json.loads(mock_request.call_args[1]["data"])["workflow"], WORKFLOW)
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_purge_posts_to_purge_route(self, mock_request):
+        self.respond(mock_request, {})
+        self.endpoints.purge(TEST_ENTITY_ID)
+        self.assertEqual(mock_request.call_args[1]["url"], f"{self.base_url}/{TEST_ENTITY_ID}/purge")
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_terminate_posts_to_terminate_route(self, mock_request):
+        self.respond(mock_request, {})
+        self.endpoints.terminate(TEST_ENTITY_ID)
+        self.assertEqual(mock_request.call_args[1]["url"], f"{self.base_url}/{TEST_ENTITY_ID}/terminate")
