@@ -1,3 +1,4 @@
+import functools
 import inspect
 from typing import Callable, List
 
@@ -47,16 +48,21 @@ OPERATIONS = [
 ]
 
 
-def build_tool(get_client: Callable[[], APIClient], endpoint: str, method: Callable) -> Callable:
-    def tool(**kwargs):
-        return getattr(getattr(get_client(), endpoint), method.__name__)(**kwargs)
+def call_client_method(get_client: Callable[[], APIClient], endpoint: str, method_name: str, **kwargs):
+    return getattr(getattr(get_client(), endpoint), method_name)(**kwargs)
 
-    parameters = list(inspect.signature(method).parameters.values())[1:]
-    tool.__signature__ = inspect.Signature(parameters)
+
+def build_tool(get_client: Callable[[], APIClient], endpoint: str, method: Callable) -> Callable:
+    tool = functools.partial(call_client_method, get_client, endpoint, method.__name__)
+    tool.__signature__ = inspect.Signature(list(inspect.signature(method).parameters.values())[1:])
     tool.__name__ = f"{endpoint}_{method.__name__}"
     tool.__doc__ = method.__doc__
     return tool
 
 
 def get_tools(get_client: Callable[[], APIClient]) -> List[Callable]:
+    """
+    Returns one tool per operation in OPERATIONS. Every parameter of a listed method must be annotated,
+    and none may have a name starting with `_`.
+    """
     return [build_tool(get_client, endpoint, method) for endpoint, method in OPERATIONS]

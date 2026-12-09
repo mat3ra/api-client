@@ -84,7 +84,7 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
             material_ids (list): list of material IDs.
             workflow_id (str): workflow ID.
             project_id (str): project ID.
-            owner_id (str): owner ID.
+            owner_id (str): owner ID. Optional, may be None; the job is created under the user's default account then.
             name (str): job name
             compute (dict): job compute configuration. Default config is used if not passed.
             is_multi_material (bool): whether the job is multi-material. Defaults to False.

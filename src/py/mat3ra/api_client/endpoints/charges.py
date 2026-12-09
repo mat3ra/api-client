@@ -36,14 +36,14 @@ class ChargeEndpoints(EntityEndpoint):
     def create(self, config):
         raise NotImplementedError
 
-    def get_by_job(self, jid: str):
+    def get_by_job(self, cluster_job_id: str):
         """
         Returns the charge of a job.
 
         Args:
-            jid (str): cluster job ID, the job's `compute.cluster.jid`.
+            cluster_job_id (str): cluster job ID, the job's `compute.cluster.jid`.
 
         Returns:
              dict: charge, or None if the job has none yet.
         """
-        return next(iter(self.list(query={"jid": jid})), None)
+        return next(iter(self.list(query={"jid": cluster_job_id})), None)

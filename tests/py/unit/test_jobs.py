@@ -102,3 +102,8 @@ class EndpointJobsUnitTest(EntityEndpointsUnitTest):
         self.respond(mock_request, {})
         self.endpoints.terminate(TEST_ENTITY_ID)
         self.assertEqual(mock_request.call_args[1]["url"], f"{self.base_url}/{TEST_ENTITY_ID}/terminate")
+
+    def test_build_config_leaves_out_the_owner_when_none_is_given(self):
+        config = self.endpoints.build_config(["material"], "workflow", "project", None, "job")
+
+        self.assertNotIn("owner", config)

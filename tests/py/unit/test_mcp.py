@@ -4,7 +4,12 @@ from unittest import mock
 import pytest
 from mat3ra.api_client.mcp import OPERATIONS, get_tools
 
-CALL = {"tool": "jobs_update", "endpoint": "jobs", "method": "update", "arguments": {"id_": "job", "modifier": {}}}
+JOBS_UPDATE_CALL = {
+    "tool": "jobs_update",
+    "endpoint": "jobs",
+    "method": "update",
+    "arguments": {"id_": "job", "modifier": {}},
+}
 
 
 @pytest.mark.parametrize(("operation", "tool"), zip(OPERATIONS, get_tools(mock.Mock)))
@@ -21,10 +26,10 @@ def test_get_tools(operation, tool):
 
 def test_tool_calls_the_client_method():
     client = mock.Mock()
-    tool = next(tool for tool in get_tools(lambda: client) if tool.__name__ == CALL["tool"])
+    tool = next(tool for tool in get_tools(lambda: client) if tool.__name__ == JOBS_UPDATE_CALL["tool"])
 
-    result = tool(**CALL["arguments"])
+    result = tool(**JOBS_UPDATE_CALL["arguments"])
 
-    method = getattr(getattr(client, CALL["endpoint"]), CALL["method"])
-    method.assert_called_once_with(**CALL["arguments"])
+    method = getattr(getattr(client, JOBS_UPDATE_CALL["endpoint"]), JOBS_UPDATE_CALL["method"])
+    method.assert_called_once_with(**JOBS_UPDATE_CALL["arguments"])
     assert result == method.return_value
