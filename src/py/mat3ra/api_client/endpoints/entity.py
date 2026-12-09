@@ -36,8 +36,8 @@ class EntityEndpoint(BaseEndpoint):
         Args:
             query (dict): Mongo query. Defaults to {}.
             projection (dict): {"fields": {...}, "limit": n, "skip": n, "sort": {...}}. Defaults to {}.
-                With "fields" (1 to include, 0 to exclude), a material's `basis.constraints` and
-                `metadata.boundaryConditions` are not added.
+                "fields" takes all 1 (include) or all 0 (exclude); only `_id: 0` mixes. With "fields", a
+                material's `basis.constraints` and `metadata.boundaryConditions` are not added.
 
         Returns:
             list[dict]
