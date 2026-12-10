@@ -2,7 +2,12 @@ import inspect
 from unittest import mock
 
 import pytest
+from mat3ra.api_client import APIClient, AuthContext
 from mat3ra.api_client.mcp import OPERATIONS, get_tools
+
+CLIENT = APIClient(
+    host="localhost", port=3000, version="2018-10-01", secure=False, auth=AuthContext(access_token="token")
+)
 
 JOBS_UPDATE_CALL = {
     "tool": "jobs_update",
@@ -15,6 +20,7 @@ JOBS_UPDATE_CALL = {
 @pytest.mark.parametrize(("operation", "tool"), zip(OPERATIONS, get_tools(mock.Mock)))
 def test_get_tools(operation, tool):
     endpoint, method = operation
+    assert getattr(type(getattr(CLIENT, endpoint)), method.__name__) is method
     assert tool.__name__ == f"{endpoint}_{method.__name__}"
     assert list(inspect.signature(tool).parameters.values()) == list(inspect.signature(method).parameters.values())[1:]
     assert tool.__doc__ == method.__doc__
