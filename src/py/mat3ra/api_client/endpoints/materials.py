@@ -4,11 +4,14 @@ from .entity import EntityEndpoint
 from .enums import DEFAULT_API_VERSION, SECURE
 from ..utils.http import BaseConnection
 from .mixins.default import DefaultableEntityEndpointsMixin
+from .mixins.page import EntityPageEndpointsMixin
 from .mixins.set import EntitySetEndpointsMixin
 from ..utils.materials import get_materialsproject_url
 
 
-class MaterialEndpoints(EntitySetEndpointsMixin, DefaultableEntityEndpointsMixin, EntityEndpoint):
+class MaterialEndpoints(
+    EntitySetEndpointsMixin, DefaultableEntityEndpointsMixin, EntityPageEndpointsMixin, EntityEndpoint
+):
     """
     Material endpoints.
 

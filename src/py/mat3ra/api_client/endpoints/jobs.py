@@ -3,10 +3,11 @@ from typing import List, Optional
 
 from .entity import EntityEndpoint
 from .enums import DEFAULT_API_VERSION, SECURE
+from .mixins.page import EntityPageEndpointsMixin
 from .mixins.set import EntitySetEndpointsMixin
 
 
-class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
+class JobEndpoints(EntitySetEndpointsMixin, EntityPageEndpointsMixin, EntityEndpoint):
     """
     Job endpoints.
 

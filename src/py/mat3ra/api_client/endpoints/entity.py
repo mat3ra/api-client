@@ -22,10 +22,7 @@ class EntityEndpoint(BaseEndpoint):
     Attributes:
         name (str): endpoint name.
         headers (dict): default HTTP headers.
-        page_path (str): path of an entity's page on the platform, filled from the entity and the endpoint name.
     """
-
-    page_path = "/{entity[owner][slug]}/{name}/{entity[_id]}"
 
     def __init__(self, host, port, account_id, auth_token, version=DEFAULT_API_VERSION, secure=SECURE, **kwargs):
         super(EntityEndpoint, self).__init__(host, port, version, secure, **kwargs)
@@ -59,18 +56,6 @@ class EntityEndpoint(BaseEndpoint):
              dict: entity.
         """
         return self.request("GET", "/".join((self.name, id_)), headers=self.headers)
-
-    def get_page_url(self, id_: str):
-        """
-        Returns the address of the entity's page on the platform, to give the user.
-
-        Args:
-            id_ (str): entity ID.
-
-        Returns:
-            str: page URL.
-        """
-        return self.base_url + self.page_path.format(entity=self.get(id_), name=self.name)
 
     def delete(self, id_: str):
         """
