@@ -197,25 +197,24 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
             id_ (str): job ID.
 
         Returns:
-            list: [{ "key" : str, "size" : int, "bucket" : str, "region" : str,
-                     "provider" : str, "lastModified" : int, "name" : str, "signedUrl" : str }]
+            list: [{"key": str, "path": str, "signedUrl": str, "bucket": str, "region": str, "provider": str}]
         """
         response = self.request("GET", "/".join(("jobs", id_, "files")), headers=self.headers)
         return response
 
-    def read_file(self, id_: str, name: str, tail_lines: int = 200):
+    def read_file(self, id_: str, path: str, tail_lines: int = 200):
         """
         Returns the last lines of a job file, e.g. the output file, where a calculation's errors are written.
 
         Args:
             id_ (str): job ID.
-            name (str): file name, as `name` in `list_files`, e.g. "pw_scf.out".
+            path (str): file path in the job's folder, as `path` in `list_files`, e.g. "pw_scf.out".
             tail_lines (int): number of lines to return, counted from the end of the file.
 
         Returns:
             str
         """
-        file = next(file for file in self.list_files(id_) if file["name"] == name)
+        file = next(file for file in self.list_files(id_) if file["path"] == path)
         with self.conn:
             self.conn.request("GET", file["signedUrl"])
             return "\n".join(self.conn.text().splitlines()[-tail_lines:])
