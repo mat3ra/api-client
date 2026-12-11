@@ -210,28 +210,32 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityPageEndpointsMixin, EntityEndp
         Args:
             id_ (str): job ID.
             path (str): file path in the job's folder, as `path` in `list_files`, e.g. "pw_scf.out".
-            tail_lines (int): number of lines to return, counted from the end of the file.
+            tail_lines (int): number of lines to return, counted from the end of the file; at least 1.
 
         Returns:
             str
         """
-        file = next(file for file in self.list_files(id_) if file["path"] == path)
+        signed_url_by_path = {file["path"]: file["signedUrl"] for file in self.list_files(id_)}
+        if path not in signed_url_by_path:
+            raise ValueError(f"No file {path} in job {id_}; files: {', '.join(signed_url_by_path)}")
         with self.conn:
-            self.conn.request("GET", file["signedUrl"])
+            self.conn.request("GET", signed_url_by_path[path])
             return "\n".join(self.conn.text().splitlines()[-tail_lines:])
 
     def get_summary(self, id_: str):
         """
-        Returns a job in one line: material · workflow · cluster queue · nodes × cores per node · time limit.
+        Returns a job in one line: material · workflow · cluster FQDN and queue · nodes × cores per node · time limit.
 
         Args:
             id_ (str): job ID.
 
         Returns:
-            str: e.g. "Benzene · NWChem Frequency · cluster-001 D · 1 × 2 cores · 01:00:00".
+            str: e.g. "Benzene · NWChem Frequency · master-production-20250821-cluster-001.mat3ra.com D · 1 × 2 cores ·
+                01:00:00".
         """
         job = self.get(id_)
-        material = self.request("GET", "/".join(("materials", job["_material"]["_id"])), headers=self.headers)
+        material_id = (job.get("_materials") or [job["_material"]])[0]["_id"]
+        material = self.request("GET", "/".join(("materials", material_id)), headers=self.headers)
         compute = job["compute"]
         return (
             f"{material['name']} · {job['workflow']['name']} · {compute['cluster']['fqdn']} {compute['queue']} · "
