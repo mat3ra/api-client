@@ -13,7 +13,7 @@ SAVED_WORKFLOW = {**WorkflowStandata.get_by_name_first_match("total_energy"), "_
 
 
 @pytest.mark.parametrize(("existing", "created"), [([SAVED_WORKFLOW], None), ([], SAVED_WORKFLOW)])
-def test_get_or_create_workflow_returns_the_saved_workflow(existing, created):
+def test_get_or_create_workflow_returns_the_given_workflow_with_the_saved_id(existing, created):
     client = MagicMock()
     client.workflows.list.return_value = existing
     client.workflows.create.return_value = created

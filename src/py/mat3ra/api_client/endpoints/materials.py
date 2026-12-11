@@ -40,7 +40,7 @@ class MaterialEndpoints(
         Take the material from the account or the Bank first (`materials_list`, `bank_materials_list`,
         `bank_materials_copy`) and keep its `external` {source, id, url}: it says where the structure comes from.
         A structure built in code has no source: end its name with "(built)" and tell the user it was built.
-        A structure in a file format is saved with `import_from_file`.
+        A structure in a file format is saved with `materials_import_from_file`.
 
         Args:
             config (dict): material: `name`, `basis`, `lattice`, `external`, and `isNonPeriodic` true for a molecule.
