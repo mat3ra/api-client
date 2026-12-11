@@ -54,9 +54,9 @@ OPERATIONS = [
 ]
 INSTRUCTIONS = (
     "To run a calculation: copy the material and the workflow into the account with bank_materials_copy and "
-    "bank_workflows_copy; create the job with jobs_create_by_ids and the compute of jobs_build_compute_config; show the "
-    "user its settings and its page, from jobs_get_page_url; submit it with jobs_submit; report its status with "
-    "jobs_get; once it is finished, read the result with properties_get_for_job."
+    "bank_workflows_copy; create the job with jobs_create_by_ids and the compute of jobs_build_compute_config; "
+    "show the user its settings and its page, from jobs_get_page_url; submit it with jobs_submit; report its status "
+    "with jobs_get; once it is finished, read the result with properties_get_for_job."
 )
 
 
