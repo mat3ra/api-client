@@ -7,6 +7,15 @@ from tests.py.unit.entity import TEST_ENTITY_ID, EntityEndpointsUnitTest
 
 ENDPOINT_NAME = "jobs"
 WORKFLOW = {"_id": "workflowId", "name": "Total Energy", "subworkflows": [{"name": "scf", "units": []}]}
+JOB = {
+    "_id": TEST_ENTITY_ID,
+    "owner": {"slug": "seminar"},
+    "_project": {"slug": "seminar-default"},
+    "_material": {"_id": "materialId"},
+    "workflow": {"name": "NWChem Frequency"},
+    "compute": {"cluster": {"fqdn": "cluster-001"}, "queue": "D", "nodes": 1, "ppn": 2, "timeLimit": "01:00:00"},
+}
+FILES = [{"name": "pw_scf.out.1", "signedUrl": "https://f/1"}, {"name": "pw_scf.out", "signedUrl": "https://f/out"}]
 
 
 class EndpointJobsUnitTest(EntityEndpointsUnitTest):
@@ -107,3 +116,22 @@ class EndpointJobsUnitTest(EntityEndpointsUnitTest):
         config = self.endpoints.build_config(["material"], "workflow", "project", None, "job")
 
         self.assertNotIn("owner", config)
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_get_summary(self, mock_request):
+        self.respond(mock_request, JOB, {"name": "Benzene"})
+        summary = self.endpoints.get_summary(TEST_ENTITY_ID)
+        self.assertEqual(summary, "Benzene · NWChem Frequency · cluster-001 D · 1 × 2 cores · 01:00:00")
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_get_page_url(self, mock_request):
+        self.respond(mock_request, JOB)
+        page_url = f"https://{self.host}:{self.port}/seminar/projects/seminar-default/jobs/{TEST_ENTITY_ID}"
+        self.assertEqual(self.endpoints.get_page_url(TEST_ENTITY_ID), page_url)
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_read_file_returns_the_last_lines_of_the_named_file(self, mock_request):
+        files_response = self.mock_response(json.dumps({"status": "success", "data": FILES}))
+        mock_request.side_effect = [files_response, self.mock_response("1\n2\n3")]
+        self.assertEqual(self.endpoints.read_file(TEST_ENTITY_ID, "pw_scf.out", tail_lines=2), "2\n3")
+        self.assertEqual(mock_request.call_args[1]["url"], "https://f/out")

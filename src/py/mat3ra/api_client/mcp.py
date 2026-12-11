@@ -16,6 +16,7 @@ from .endpoints.workflows import WorkflowEndpoints
 OPERATIONS = [
     ("materials", MaterialEndpoints.list),
     ("materials", MaterialEndpoints.get),
+    ("materials", MaterialEndpoints.get_page_url),
     ("materials", MaterialEndpoints.create),
     ("materials", MaterialEndpoints.update),
     ("materials", MaterialEndpoints.delete),
@@ -29,23 +30,34 @@ OPERATIONS = [
     ("bank_workflows", BankWorkflowEndpoints.copy),
     ("workflows", WorkflowEndpoints.list),
     ("workflows", WorkflowEndpoints.get),
+    ("workflows", WorkflowEndpoints.get_page_url),
     ("workflows", WorkflowEndpoints.create),
     ("workflows", WorkflowEndpoints.update),
     ("workflows", WorkflowEndpoints.copy),
     ("jobs", JobEndpoints.build_compute_config),
     ("jobs", JobEndpoints.create_by_ids),
     ("jobs", JobEndpoints.get),
+    ("jobs", JobEndpoints.get_page_url),
+    ("jobs", JobEndpoints.get_summary),
     ("jobs", JobEndpoints.update),
     ("jobs", JobEndpoints.submit),
     ("jobs", JobEndpoints.terminate),
     ("jobs", JobEndpoints.list_files),
+    ("jobs", JobEndpoints.read_file),
     ("jobs", JobEndpoints.create_set),
     ("jobs", JobEndpoints.move_to_set),
+    ("properties", PropertiesEndpoints.list_for_job),
     ("properties", PropertiesEndpoints.get_for_job),
     ("charges", ChargeEndpoints.get_by_job),
     ("projects", ProjectEndpoints.list),
     ("clusters", ClustersEndpoint.list),
 ]
+INSTRUCTIONS = (
+    "To run a calculation: copy the material and the workflow into the account with bank_materials_copy and "
+    "bank_workflows_copy; create the job with jobs_create_by_ids and the compute of jobs_build_compute_config; show the "
+    "user its settings and its page, from jobs_get_page_url; submit it with jobs_submit; report its status with "
+    "jobs_get; once it is finished, read the result with properties_get_for_job."
+)
 
 
 def call_client_method(get_client: Callable[[], APIClient], endpoint: str, method_name: str, /, **kwargs):

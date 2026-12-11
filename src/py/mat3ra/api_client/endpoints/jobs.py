@@ -24,6 +24,8 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
         name (str): endpoint name.
     """
 
+    page_path = "/{entity[owner][slug]}/projects/{entity[_project][slug]}/jobs/{entity[_id]}"
+
     def __init__(self, host, port, account_id, auth_token, version=DEFAULT_API_VERSION, secure=SECURE, **kwargs):
         super(JobEndpoints, self).__init__(host, port, account_id, auth_token, version, secure, **kwargs)
         self.name = "jobs"
@@ -196,10 +198,45 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
 
         Returns:
             list: [{ "key" : str, "size" : int, "bucket" : str, "region" : str,
-                     "provider" : str, "lastModified" : int, "name" : str, "signedURL" : str }]
+                     "provider" : str, "lastModified" : int, "name" : str, "signedUrl" : str }]
         """
         response = self.request("GET", "/".join(("jobs", id_, "files")), headers=self.headers)
         return response
+
+    def read_file(self, id_: str, name: str, tail_lines: int = 200):
+        """
+        Returns the last lines of a job file, e.g. the output file, where a calculation's errors are written.
+
+        Args:
+            id_ (str): job ID.
+            name (str): file name, as `name` in `list_files`, e.g. "pw_scf.out".
+            tail_lines (int): number of lines to return, counted from the end of the file.
+
+        Returns:
+            str
+        """
+        file = next(file for file in self.list_files(id_) if file["name"] == name)
+        with self.conn:
+            self.conn.request("GET", file["signedUrl"])
+            return "\n".join(self.conn.text().splitlines()[-tail_lines:])
+
+    def get_summary(self, id_: str):
+        """
+        Returns a job in one line: material · workflow · cluster queue · nodes × cores per node · time limit.
+
+        Args:
+            id_ (str): job ID.
+
+        Returns:
+            str: e.g. "Benzene · NWChem Frequency · cluster-001 D · 1 × 2 cores · 01:00:00".
+        """
+        job = self.get(id_)
+        material = self.request("GET", "/".join(("materials", job["_material"]["_id"])), headers=self.headers)
+        compute = job["compute"]
+        return (
+            f"{material['name']} · {job['workflow']['name']} · {compute['cluster']['fqdn']} {compute['queue']} · "
+            f"{compute['nodes']} × {compute['ppn']} cores · {compute['timeLimit']}"
+        )
 
     def insert_output_files(self, id_, data):
         """

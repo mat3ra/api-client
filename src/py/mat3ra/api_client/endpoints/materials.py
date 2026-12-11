@@ -30,6 +30,24 @@ class MaterialEndpoints(EntitySetEndpointsMixin, DefaultableEntityEndpointsMixin
         super(MaterialEndpoints, self).__init__(host, port, account_id, auth_token, version, secure, **kwargs)
         self.name = "materials"
 
+    def create(self, config: dict, owner_id: Optional[str] = None):
+        """
+        Creates a new material.
+
+        Take the material from the account or the Bank first (`materials_list`, `bank_materials_list`,
+        `bank_materials_copy`) and keep its `external` {source, id, url}: it says where the structure comes from.
+        A structure built in code has no source: end its name with "(built)" and tell the user it was built.
+        A structure in a file format is saved with `import_from_file`.
+
+        Args:
+            config (dict): material: `name`, `basis`, `lattice`, `external`, and `isNonPeriodic` true for a molecule.
+            owner_id (str): owner ID. Material is created under user's default account if not specified.
+
+        Returns:
+             dict: new material.
+        """
+        return super(MaterialEndpoints, self).create(config, owner_id)
+
     def import_from_file(
         self, name: str, content: str, owner_id: Optional[str] = None, format: str = "poscar", tags: tuple = ()
     ):
@@ -39,9 +57,11 @@ class MaterialEndpoints(EntitySetEndpointsMixin, DefaultableEntityEndpointsMixin
         Args:
             name (str): material name.
             content (str): material as string.
-            format (str): material format, either cif or poscar.
+            format (str): material format: "poscar", "cif", "espresso-in", or "json" for a made Material, which keeps
+                its `isNonPeriodic`.
             owner_id (str): owner ID. Material is created under user's default account by default.
-            tags (tuple[str]) a list of tags that should be assigned to the material.
+            tags (tuple[str]) a list of tags that should be assigned to the material. For a molecule in POSCAR or CIF,
+                pass ["non-periodic"]: it sets `isNonPeriodic`.
 
         Returns:
             dict

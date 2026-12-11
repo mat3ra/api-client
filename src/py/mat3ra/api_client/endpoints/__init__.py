@@ -1,5 +1,6 @@
 import json  # noqa: F401
 
+from ..constants import build_base_url
 from ..exceptions import APIError
 from ..models import AuthContext
 from ..utils.http import Connection
@@ -17,11 +18,13 @@ class BaseEndpoint(object):
 
     Attributes:
         conn (httplib.Connection): Connection instance.
+        base_url (str): the platform's web address, e.g. https://platform.mat3ra.com.
     """
 
     def __init__(self, host, port, version="2018-10-1", secure=True, **kwargs):
         self.auth = kwargs.get("auth")
         self.conn = Connection(host, port, version=version, secure=secure, **kwargs)
+        self.base_url = build_base_url(host, port, secure, "")
 
     def request(self, method, endpoint_path, params=None, data=None, headers=None):
         """

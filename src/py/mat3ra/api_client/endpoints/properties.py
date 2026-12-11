@@ -54,7 +54,7 @@ class PropertiesEndpoints(BasePropertiesEndpoints):
     def update(self, id_, modifier):
         raise NotImplementedError
 
-    def list_for_job(self, job_id):
+    def list_for_job(self, job_id: str):
         """
         List properties for a job grouped by unit.
 
