@@ -83,8 +83,9 @@ async def finish_device_login(oidc_base_url: str) -> None:
 
 async def login() -> dict:
     """
-    Signs in to Mat3ra; returns the account name, or opens the sign-in page in the browser and returns its URL and code
-    to confirm there, then call again.
+    Signs in to Mat3ra. Returns the account name when signed in. Otherwise it starts a device login, opens its page in
+    this machine's browser if there is one, and returns the URL and code: give both to the user, then call again once
+    they have confirmed.
     """
     oidc_base_url = get_oidc_base_url()
     if oidc_base_url in device_flow_state_by_oidc_base_url:
