@@ -7,6 +7,19 @@ from tests.py.unit.entity import TEST_ENTITY_ID, EntityEndpointsUnitTest
 
 ENDPOINT_NAME = "jobs"
 WORKFLOW = {"_id": "workflowId", "name": "Total Energy", "subworkflows": [{"name": "scf", "units": []}]}
+JOB = {
+    "_id": TEST_ENTITY_ID,
+    "owner": {"slug": "seminar"},
+    "_project": {"slug": "seminar-default"},
+    "_material": {"_id": "materialId"},
+    "workflow": {"name": "NWChem Frequency"},
+    "compute": {"cluster": {"fqdn": "cluster-001"}, "queue": "D", "nodes": 1, "ppn": 2, "timeLimit": "01:00:00"},
+}
+MULTI_MATERIAL_JOB = {
+    **{key: value for key, value in JOB.items() if key != "_material"},
+    "_materials": [{"_id": "materialId"}],
+}
+FILES = [{"path": "pw_scf.out.1", "signedUrl": "https://f/1"}, {"path": "pw_scf.out", "signedUrl": "https://f/out"}]
 
 
 class EndpointJobsUnitTest(EntityEndpointsUnitTest):
@@ -90,3 +103,47 @@ class EndpointJobsUnitTest(EntityEndpointsUnitTest):
 
         self.assertEqual(jobs, [{"_id": "job"}])
         self.assertEqual(json.loads(mock_request.call_args[1]["data"])["workflow"], WORKFLOW)
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_purge_posts_to_purge_route(self, mock_request):
+        self.respond(mock_request, {})
+        self.endpoints.purge(TEST_ENTITY_ID)
+        self.assertEqual(mock_request.call_args[1]["url"], f"{self.base_url}/{TEST_ENTITY_ID}/purge")
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_terminate_posts_to_terminate_route(self, mock_request):
+        self.respond(mock_request, {})
+        self.endpoints.terminate(TEST_ENTITY_ID)
+        self.assertEqual(mock_request.call_args[1]["url"], f"{self.base_url}/{TEST_ENTITY_ID}/terminate")
+
+    def test_build_config_leaves_out_the_owner_when_none_is_given(self):
+        config = self.endpoints.build_config(["material"], "workflow", "project", None, "job")
+
+        self.assertNotIn("owner", config)
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_get_summary(self, mock_request):
+        for job in (JOB, MULTI_MATERIAL_JOB):
+            self.respond(mock_request, job, {"name": "Benzene"})
+            summary = self.endpoints.get_summary(TEST_ENTITY_ID)
+            self.assertEqual(summary, "Benzene · NWChem Frequency · cluster-001 D · 1 × 2 cores · 01:00:00")
+            self.assertTrue(mock_request.call_args[1]["url"].endswith("/materials/materialId"))
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_get_page_url(self, mock_request):
+        self.respond(mock_request, JOB)
+        page_url = f"https://{self.host}:{self.port}/seminar/projects/seminar-default/jobs/{TEST_ENTITY_ID}"
+        self.assertEqual(self.endpoints.get_page_url(TEST_ENTITY_ID), page_url)
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_read_file_returns_the_last_lines_of_the_file_at_the_path(self, mock_request):
+        files_response = self.mock_response(json.dumps({"status": "success", "data": FILES}))
+        mock_request.side_effect = [files_response, self.mock_response("1\n2\n3")]
+        self.assertEqual(self.endpoints.read_file(TEST_ENTITY_ID, "pw_scf.out", tail_lines=2), "2\n3")
+        self.assertEqual(mock_request.call_args[1]["url"], "https://f/out")
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_read_file_names_the_files_when_the_path_is_not_there(self, mock_request):
+        self.respond(mock_request, FILES)
+        with self.assertRaisesRegex(ValueError, "No file nwchem.out in job .*; files: pw_scf.out.1, pw_scf.out"):
+            self.endpoints.read_file(TEST_ENTITY_ID, "nwchem.out")

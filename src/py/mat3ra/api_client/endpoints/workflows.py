@@ -1,9 +1,10 @@
 from .entity import EntityEndpoint
 from .enums import DEFAULT_API_VERSION, SECURE
 from .mixins.default import DefaultableEntityEndpointsMixin
+from .mixins.page import EntityPageEndpointsMixin
 
 
-class WorkflowEndpoints(DefaultableEntityEndpointsMixin, EntityEndpoint):
+class WorkflowEndpoints(DefaultableEntityEndpointsMixin, EntityPageEndpointsMixin, EntityEndpoint):
     """
     Workflow endpoints.
 

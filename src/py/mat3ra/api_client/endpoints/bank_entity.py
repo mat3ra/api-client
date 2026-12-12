@@ -1,3 +1,5 @@
+from typing import Optional
+
 from .entity import EntityEndpoint
 from .enums import DEFAULT_API_VERSION, SECURE
 
@@ -32,7 +34,7 @@ class BankEntityEndpoints(EntityEndpoint):
     def create(self, config):
         raise NotImplementedError
 
-    def copy(self, id_, account_id=None):
+    def copy(self, id_: str, account_id: Optional[str] = None):
         """
         Copies a bank entity with given ID into the account.
 

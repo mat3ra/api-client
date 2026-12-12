@@ -1,11 +1,13 @@
 import json
+from typing import List, Optional
 
 from .entity import EntityEndpoint
 from .enums import DEFAULT_API_VERSION, SECURE
+from .mixins.page import EntityPageEndpointsMixin
 from .mixins.set import EntitySetEndpointsMixin
 
 
-class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
+class JobEndpoints(EntitySetEndpointsMixin, EntityPageEndpointsMixin, EntityEndpoint):
     """
     Job endpoints.
 
@@ -22,6 +24,8 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
     Attributes:
         name (str): endpoint name.
     """
+
+    page_path = "/{entity[owner][slug]}/projects/{entity[_project][slug]}/jobs/{entity[_id]}"
 
     def __init__(self, host, port, account_id, auth_token, version=DEFAULT_API_VERSION, secure=SECURE, **kwargs):
         super(JobEndpoints, self).__init__(host, port, account_id, auth_token, version, secure, **kwargs)
@@ -47,7 +51,7 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
             config = {**config, "workflow": workflow_document}
         return super(JobEndpoints, self).create(config, owner_id)
 
-    def submit(self, id_):
+    def submit(self, id_: str):
         """
         Submits a given job.
 
@@ -63,16 +67,16 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
         Args:
             id_ (str): job ID.
         """
-        self.request("POST", "/".join((self.name, id_, "submit")), headers=self.headers)
+        self.request("POST", "/".join((self.name, id_, "purge")), headers=self.headers)
 
-    def terminate(self, id_):
+    def terminate(self, id_: str):
         """
         Terminates a given job.
 
         Args:
             id_ (str): job ID.
         """
-        self.request("POST", "/".join((self.name, id_, "submit")), headers=self.headers)
+        self.request("POST", "/".join((self.name, id_, "terminate")), headers=self.headers)
 
     def build_config(self, material_ids, workflow_id, project_id, owner_id, name, compute=None,
                      is_multi_material=False):
@@ -83,7 +87,7 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
             material_ids (list): list of material IDs.
             workflow_id (str): workflow ID.
             project_id (str): project ID.
-            owner_id (str): owner ID.
+            owner_id (str): owner ID. Optional, may be None; the job is created under the user's default account then.
             name (str): job name
             compute (dict): job compute configuration. Default config is used if not passed.
             is_multi_material (bool): whether the job is multi-material. Defaults to False.
@@ -94,9 +98,11 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
         config = {
             "_project": {"_id": project_id},
             "workflow": {"_id": workflow_id},
-            "owner": {"_id": owner_id},
             "name": name,
         }
+
+        if owner_id:
+            config["owner"] = {"_id": owner_id}
 
         if compute:
             config.update({"compute": compute})
@@ -106,7 +112,15 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
             config.update({"_material": {"_id": material_ids[0]}})
         return config
 
-    def build_compute_config(self, cluster, ppn=1, nodes=1, queue="D", time_limit="01:00:00", notify="abe"):
+    def build_compute_config(
+        self,
+        cluster: str,
+        ppn: int = 1,
+        nodes: int = 1,
+        queue: str = "D",
+        time_limit: str = "01:00:00",
+        notify: str = "abe",
+    ):
         """
         Returns job compute configuration.
 
@@ -131,17 +145,25 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
             "arguments": {},
         }
 
-    def create_by_ids(self, materials, workflow_id, project_id, prefix, owner_id=None, compute=None):
+    def create_by_ids(
+        self,
+        materials: List[dict],
+        workflow_id: str,
+        project_id: str,
+        prefix: str,
+        owner_id: Optional[str] = None,
+        compute: Optional[dict] = None,
+    ):
         """
         Creates jobs from the given materials
 
         Args:
-            materials (list[dict]): list of materials.
+            materials (list[dict]): list of materials, each a dict with `_id` and `formula`.
             workflow_id (str): workflow ID.
-            project_id (str): project ID.
+            project_id (str): project ID, from the projects list.
             prefix (str): job prefix.
-            owner_id (str, optional): owner ID.
-            compute (dict, optional): compute configuration.
+            owner_id (str, optional): owner ID. Jobs are created under user's default account if not specified.
+            compute (dict, optional): compute configuration, from `build_compute_config`.
 
         Returns:
             list: List of created jobs.
@@ -168,7 +190,7 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
         response = self.request("POST", "/".join((self.name, id_, "presigned-urls")), data=data, headers=self.headers)
         return response["presignedURLs"]
 
-    def list_files(self, id_):
+    def list_files(self, id_: str):
         """
         Returns a list of job files.
 
@@ -176,11 +198,49 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityEndpoint):
             id_ (str): job ID.
 
         Returns:
-            list: [{ "key" : str, "size" : int, "bucket" : str, "region" : str,
-                     "provider" : str, "lastModified" : int, "name" : str, "signedURL" : str }]
+            list: [{"key": str, "path": str, "signedUrl": str, "bucket": str, "region": str, "provider": str}]
         """
         response = self.request("GET", "/".join(("jobs", id_, "files")), headers=self.headers)
         return response
+
+    def read_file(self, id_: str, path: str, tail_lines: int = 200):
+        """
+        Returns the last lines of a job file, e.g. the output file, where a calculation's errors are written.
+
+        Args:
+            id_ (str): job ID.
+            path (str): file path in the job's folder, as `path` in `list_files`, e.g. "pw_scf.out".
+            tail_lines (int): number of lines to return, counted from the end of the file; at least 1.
+
+        Returns:
+            str
+        """
+        signed_url_by_path = {file["path"]: file["signedUrl"] for file in self.list_files(id_)}
+        if path not in signed_url_by_path:
+            raise ValueError(f"No file {path} in job {id_}; files: {', '.join(signed_url_by_path)}")
+        with self.conn:
+            self.conn.request("GET", signed_url_by_path[path])
+            return "\n".join(self.conn.text().splitlines()[-tail_lines:])
+
+    def get_summary(self, id_: str):
+        """
+        Returns a job in one line: material · workflow · cluster FQDN and queue · nodes × cores per node · time limit.
+
+        Args:
+            id_ (str): job ID.
+
+        Returns:
+            str: e.g. "Benzene · NWChem Frequency · master-production-20250821-cluster-001.mat3ra.com D · 1 × 2 cores ·
+                01:00:00".
+        """
+        job = self.get(id_)
+        material_id = (job.get("_materials") or [job["_material"]])[0]["_id"]
+        material = self.request("GET", "/".join(("materials", material_id)), headers=self.headers)
+        compute = job["compute"]
+        return (
+            f"{material['name']} · {job['workflow']['name']} · {compute['cluster']['fqdn']} {compute['queue']} · "
+            f"{compute['nodes']} × {compute['ppn']} cores · {compute['timeLimit']}"
+        )
 
     def insert_output_files(self, id_, data):
         """

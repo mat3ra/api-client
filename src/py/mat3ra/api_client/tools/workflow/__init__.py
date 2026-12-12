@@ -21,6 +21,7 @@ def copy_bank_workflow_by_system_name(endpoint: BankWorkflowEndpoints, system_na
 def get_or_create_workflow(api_client: APIClient, workflow: Workflow, owner_id: str) -> Workflow:
     """
     Creates a workflow in the collection if none with the same hash exists under the given owner.
+    The saved workflow has no unit contexts (k-grid, cutoffs), so the given workflow is returned with its `_id`.
 
     Args:
         api_client (APIClient): API client instance carrying the authorization context.
@@ -28,12 +29,14 @@ def get_or_create_workflow(api_client: APIClient, workflow: Workflow, owner_id: 
         owner_id (str): Account ID under which to search and create.
 
     Returns:
-        Workflow: The saved workflow (existing or newly created).
+        Workflow: The given workflow, with the `_id` of the saved one (existing or newly created).
     """
     existing = api_client.workflows.list({"hash": workflow.hash, "owner._id": owner_id})
     if existing:
         print(f"♻️  Reusing already existing Workflow: {existing[0]['_id']}")
-        return Workflow.create(existing[0])
+        workflow.id = existing[0]["_id"]
+        return workflow
     created = api_client.workflows.create(workflow.to_dict_without_special_keys(), owner_id=owner_id)
     print(f"✅ Workflow created: {created['_id']}")
-    return Workflow.create(created)
+    workflow.id = created["_id"]
+    return workflow
