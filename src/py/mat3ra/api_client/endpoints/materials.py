@@ -33,24 +33,6 @@ class MaterialEndpoints(
         super(MaterialEndpoints, self).__init__(host, port, account_id, auth_token, version, secure, **kwargs)
         self.name = "materials"
 
-    def create(self, config: dict, owner_id: Optional[str] = None):
-        """
-        Creates a new material.
-
-        Take the material from the account or the Bank first (`materials_list`, `bank_materials_list`,
-        `bank_materials_copy`) and keep its `external` {source, id, url}: it says where the structure comes from.
-        A structure built in code has no source: end its name with "(built)" and tell the user it was built.
-        A structure in a file format is saved with `materials_import_from_file`.
-
-        Args:
-            config (dict): material: `name`, `basis`, `lattice`, `external`, and `isNonPeriodic` true for a molecule.
-            owner_id (str): owner ID. Material is created under user's default account if not specified.
-
-        Returns:
-             dict: new material.
-        """
-        return super(MaterialEndpoints, self).create(config, owner_id)
-
     def import_from_file(
         self, name: str, content: str, owner_id: Optional[str] = None, format: str = "poscar", tags: tuple = ()
     ):

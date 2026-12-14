@@ -78,8 +78,9 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityPageEndpointsMixin, EntityEndp
         """
         self.request("POST", "/".join((self.name, id_, "terminate")), headers=self.headers)
 
-    def build_config(self, material_ids, workflow_id, project_id, owner_id, name, compute=None,
-                     is_multi_material=False):
+    def build_config(
+        self, material_ids, workflow_id, project_id, owner_id, name, compute=None, is_multi_material=False
+    ):
         """
         Returns a job config based on the given parameters.
 
@@ -203,14 +204,15 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityPageEndpointsMixin, EntityEndp
         response = self.request("GET", "/".join(("jobs", id_, "files")), headers=self.headers)
         return response
 
-    def read_file(self, id_: str, path: str, tail_lines: int = 200):
+    def read_file(self, id_: str, path: str, tail_lines: Optional[int] = None):
         """
-        Returns the last lines of a job file, e.g. the output file, where a calculation's errors are written.
+        Returns a job file, e.g. the output file, where a calculation's errors are written; for a long output (e.g. a
+        large pw.x .out) pass tail_lines.
 
         Args:
             id_ (str): job ID.
             path (str): file path in the job's folder, as `path` in `list_files`, e.g. "pw_scf.out".
-            tail_lines (int): number of lines to return, counted from the end of the file; at least 1.
+            tail_lines (int): if given, only this many lines, counted from the end of the file; at least 1.
 
         Returns:
             str
@@ -220,7 +222,8 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityPageEndpointsMixin, EntityEndp
             raise ValueError(f"No file {path} in job {id_}; files: {', '.join(signed_url_by_path)}")
         with self.conn:
             self.conn.request("GET", signed_url_by_path[path])
-            return "\n".join(self.conn.text().splitlines()[-tail_lines:])
+            text = self.conn.text()
+            return text if tail_lines is None else "\n".join(text.splitlines()[-tail_lines:])
 
     def get_summary(self, id_: str):
         """

@@ -136,7 +136,13 @@ class EndpointJobsUnitTest(EntityEndpointsUnitTest):
         self.assertEqual(self.endpoints.get_page_url(TEST_ENTITY_ID), page_url)
 
     @mock.patch("requests.sessions.Session.request")
-    def test_read_file_returns_the_last_lines_of_the_file_at_the_path(self, mock_request):
+    def test_read_file_returns_the_whole_file_at_the_path(self, mock_request):
+        files_response = self.mock_response(json.dumps({"status": "success", "data": FILES}))
+        mock_request.side_effect = [files_response, self.mock_response("1\n2\n3")]
+        self.assertEqual(self.endpoints.read_file(TEST_ENTITY_ID, "pw_scf.out"), "1\n2\n3")
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_read_file_returns_the_last_lines_when_tail_lines_is_given(self, mock_request):
         files_response = self.mock_response(json.dumps({"status": "success", "data": FILES}))
         mock_request.side_effect = [files_response, self.mock_response("1\n2\n3")]
         self.assertEqual(self.endpoints.read_file(TEST_ENTITY_ID, "pw_scf.out", tail_lines=2), "2\n3")
