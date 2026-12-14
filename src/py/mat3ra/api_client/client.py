@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict
 from .constants import _build_base_url
 from .endpoints.bank_materials import BankMaterialEndpoints
 from .endpoints.bank_workflows import BankWorkflowEndpoints
+from .endpoints.charges import ChargeEndpoints
 from .endpoints.clusters import ClustersEndpoint
 from .endpoints.files import FileEndpoints
 from .endpoints.jobs import JobEndpoints
@@ -61,6 +62,7 @@ class APIClient(BaseModel):
         self.bank_materials = BankMaterialEndpoints(*base_args, **base_kwargs)
         self.bank_workflows = BankWorkflowEndpoints(*base_args, **base_kwargs)
         self.clusters = ClustersEndpoint(*base_args, **base_kwargs)
+        self.charges = ChargeEndpoints(*base_args, **base_kwargs)
         self.files = FileEndpoints(*base_args, **base_kwargs)
 
     @staticmethod
