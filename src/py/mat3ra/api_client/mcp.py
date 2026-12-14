@@ -57,9 +57,9 @@ INSTRUCTIONS = (
     "bank_workflows_copy; create the job with jobs_create_by_ids and the compute of jobs_build_compute_config; "
     "show the user its settings and its page, from jobs_get_page_url; submit it with jobs_submit; report its status "
     "with jobs_get; once it is finished, read the result with properties_get_for_job. "
-    "Take a material from the account or the Bank first and keep its `external`. A structure built in code ends its "
-    'name with "(built)" and the user is told; a molecule has `isNonPeriodic` true; a structure in a file format '
-    "is saved with materials_import_from_file."
+    "Take a material from the account or the Bank first and keep its `external`: it says where the structure comes "
+    'from. A structure built in code ends its name with "(built)" and you tell the user it was built; a molecule has '
+    "`isNonPeriodic` true; a structure in a file format is saved with materials_import_from_file."
 )
 
 

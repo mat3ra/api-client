@@ -206,8 +206,8 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityPageEndpointsMixin, EntityEndp
 
     def read_file(self, id_: str, path: str, tail_lines: Optional[int] = None):
         """
-        Returns a job file, e.g. the output file, where a calculation's errors are written; for a long output (e.g. a
-        large pw.x .out) pass tail_lines.
+        Returns a job file, the output file where a calculation's errors are written; for a long output, such as a
+        large pw.x .out, pass tail_lines.
 
         Args:
             id_ (str): job ID.
