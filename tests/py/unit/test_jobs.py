@@ -15,6 +15,10 @@ JOB = {
     "workflow": {"name": "NWChem Frequency"},
     "compute": {"cluster": {"fqdn": "cluster-001"}, "queue": "D", "nodes": 1, "ppn": 2, "timeLimit": "01:00:00"},
 }
+MULTI_MATERIAL_JOB = {
+    **{key: value for key, value in JOB.items() if key != "_material"},
+    "_materials": [{"_id": "materialId"}],
+}
 FILES = [{"path": "pw_scf.out.1", "signedUrl": "https://f/1"}, {"path": "pw_scf.out", "signedUrl": "https://f/out"}]
 
 
@@ -116,6 +120,14 @@ class EndpointJobsUnitTest(EntityEndpointsUnitTest):
         config = self.endpoints.build_config(["material"], "workflow", "project", None, "job")
 
         self.assertNotIn("owner", config)
+
+    @mock.patch("requests.sessions.Session.request")
+    def test_get_summary(self, mock_request):
+        for job in (JOB, MULTI_MATERIAL_JOB):
+            self.respond(mock_request, job, {"name": "Benzene"})
+            summary = self.endpoints.get_summary(TEST_ENTITY_ID)
+            self.assertEqual(summary, "Benzene · NWChem Frequency · cluster-001 D · 1 × 2 cores · 01:00:00")
+            self.assertTrue(mock_request.call_args[1]["url"].endswith("/materials/materialId"))
 
     @mock.patch("requests.sessions.Session.request")
     def test_get_page_url(self, mock_request):
