@@ -10,7 +10,7 @@ class EntityPageEndpointsMixin(object):
 
     def get_page_url(self, id_: str):
         """
-        Returns the address of the entity's page on the platform, to give the user.
+        Returns the address of the entity's page on the platform.
 
         Args:
             id_ (str): entity ID.
