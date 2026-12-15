@@ -53,10 +53,12 @@ OPERATIONS = [
     ("clusters", ClustersEndpoint.list),
 ]
 INSTRUCTIONS = (
-    "To run a calculation: copy the material and the workflow into the account with bank_materials_copy and "
-    "bank_workflows_copy; create the job with jobs_create_by_ids and the compute of jobs_build_compute_config; "
-    "show the user its settings and its page, from jobs_get_page_url; submit it with jobs_submit; report its status "
-    "with jobs_get; once it is finished, read the result with properties_get_for_job. "
+    "To run a calculation, follow its workflow notebook: find it with search_examples, read it with read_examples "
+    "(for example made/workflows/band_gap.md) and run that code as a script. A workflow is named by the calculation, "
+    "never by the material. The tools find materials and workflows, show the job's page (jobs_get_page_url), submit "
+    "(jobs_submit), report status (jobs_get) and read the result (properties_get_for_job). "
+    "An agent that cannot run Python copies the material and the workflow with bank_materials_copy and "
+    "bank_workflows_copy and creates the job with jobs_create_by_ids and the compute of jobs_build_compute_config. "
     "Take a material from the account or the Bank first and keep its `external`: it says where the structure comes "
     'from. A structure built in code ends its name with "(built)" and you tell the user it was built; a molecule has '
     "`isNonPeriodic` true; a structure in a file format is saved with materials_import_from_file."
