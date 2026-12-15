@@ -11,9 +11,6 @@ JOB = {
     "_id": TEST_ENTITY_ID,
     "owner": {"slug": "seminar"},
     "_project": {"slug": "seminar-default"},
-    "_material": {"_id": "materialId"},
-    "workflow": {"name": "NWChem Frequency"},
-    "compute": {"cluster": {"fqdn": "cluster-001"}, "queue": "D", "nodes": 1, "ppn": 2, "timeLimit": "01:00:00"},
 }
 FILES = [{"path": "pw_scf.out.1", "signedUrl": "https://f/1"}, {"path": "pw_scf.out", "signedUrl": "https://f/out"}]
 
