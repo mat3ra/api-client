@@ -225,26 +225,6 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityPageEndpointsMixin, EntityEndp
             text = self.conn.text()
             return text if tail_lines is None else "\n".join(text.splitlines()[-tail_lines:])
 
-    def get_summary(self, id_: str):
-        """
-        Returns a job in one line: material · workflow · cluster FQDN and queue · nodes × cores per node · time limit.
-
-        Args:
-            id_ (str): job ID.
-
-        Returns:
-            str: e.g. "Benzene · NWChem Frequency · master-production-20250821-cluster-001.mat3ra.com D · 1 × 2 cores ·
-                01:00:00".
-        """
-        job = self.get(id_)
-        material_id = (job.get("_materials") or [job["_material"]])[0]["_id"]
-        material = self.request("GET", "/".join(("materials", material_id)), headers=self.headers)
-        compute = job["compute"]
-        return (
-            f"{material['name']} · {job['workflow']['name']} · {compute['cluster']['fqdn']} {compute['queue']} · "
-            f"{compute['nodes']} × {compute['ppn']} cores · {compute['timeLimit']}"
-        )
-
     def insert_output_files(self, id_, data):
         """
         Inserts job output files.

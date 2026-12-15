@@ -38,7 +38,6 @@ OPERATIONS = [
     ("jobs", JobEndpoints.create_by_ids),
     ("jobs", JobEndpoints.get),
     ("jobs", JobEndpoints.get_page_url),
-    ("jobs", JobEndpoints.get_summary),
     ("jobs", JobEndpoints.update),
     ("jobs", JobEndpoints.submit),
     ("jobs", JobEndpoints.terminate),
