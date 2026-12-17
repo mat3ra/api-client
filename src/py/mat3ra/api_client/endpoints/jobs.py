@@ -78,6 +78,18 @@ class JobEndpoints(EntitySetEndpointsMixin, EntityPageEndpointsMixin, EntityEndp
         """
         self.request("POST", "/".join((self.name, id_, "terminate")), headers=self.headers)
 
+    def estimate_charge(self, config) -> dict:
+        """
+        Estimates the charge of a job from its config, without creating the job.
+
+        Args:
+            config (dict): job config, as for create.
+
+        Returns:
+            dict: {"estimate": {...}, "price": {...}, "units": [...]}.
+        """
+        return self.request("POST", "/".join((self.name, "estimate")), data=json.dumps(config), headers=self.headers)
+
     def build_config(
         self, material_ids, workflow_id, project_id, owner_id, name, compute=None, is_multi_material=False
     ):
