@@ -116,6 +116,14 @@ class EndpointJobsUnitTest(EntityEndpointsUnitTest):
         self.endpoints.terminate(TEST_ENTITY_ID)
         self.assertEqual(mock_request.call_args[1]["url"], f"{self.base_url}/{TEST_ENTITY_ID}/terminate")
 
+    @mock.patch("requests.sessions.Session.request")
+    def test_estimate_charge_posts_the_config_to_estimate_route(self, mock_request):
+        self.respond(mock_request, {"estimate": {"label": "Estimate"}})
+        config = {"name": "job", "compute": JOB["compute"]}
+        self.assertEqual(self.endpoints.estimate_charge(config), {"estimate": {"label": "Estimate"}})
+        self.assertEqual(mock_request.call_args[1]["url"], f"{self.base_url}/estimate")
+        self.assertEqual(json.loads(mock_request.call_args[1]["data"]), config)
+
     def test_build_config_leaves_out_the_owner_when_none_is_given(self):
         config = self.endpoints.build_config(["material"], "workflow", "project", None, "job")
 
