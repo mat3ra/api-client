@@ -71,7 +71,7 @@ def call_client_method(get_client: Callable[[], APIClient], endpoint: str, metho
 def build_tool(get_client: Callable[[], APIClient], endpoint: str, method: Callable, is_read_only: bool) -> Callable:
     """
     Returns a function named `<endpoint>_<method>` with the method's signature (without `self`) and docstring,
-    and `is_read_only`.
+    and `is_read_only`: whether the method sends only GET requests, or none.
     """
     tool = functools.partial(call_client_method, get_client, endpoint, method.__name__)
     tool.__signature__ = inspect.Signature(list(inspect.signature(method).parameters.values())[1:])
