@@ -30,6 +30,13 @@ def test_get_tools(operation, tool):
     )
 
 
+@pytest.mark.parametrize(("tool_name", "is_read_only"), [("jobs_get", True), ("jobs_submit", False)])
+def test_tool_is_read_only(tool_name, is_read_only):
+    tool = next(tool for tool in get_tools(mock.Mock) if tool.__name__ == tool_name)
+
+    assert tool.is_read_only is is_read_only
+
+
 def test_tool_calls_the_client_method():
     client = mock.Mock()
     tool = next(tool for tool in get_tools(lambda: client) if tool.__name__ == JOBS_UPDATE_CALL["tool"])
