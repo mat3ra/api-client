@@ -13,50 +13,52 @@ from .endpoints.projects import ProjectEndpoints
 from .endpoints.properties import PropertiesEndpoints
 from .endpoints.workflows import WorkflowEndpoints
 
-# What a tool does to the account, which decides whether an MCP client asks the user before running it.
-READS = "reads"  # changes nothing
-ADDS = "adds"  # creates something new; nothing existing is changed or lost
-CHANGES = "changes"  # changes, moves or deletes something existing, or starts or stops a run
+# What an operation does, in CRUD terms. An MCP server tells its clients, which ask the user before a tool that does more
+# than read. An operation that is none of the four takes the closest: submitting or terminating a job updates it.
+CREATE = "create"
+READ = "read"
+UPDATE = "update"
+DELETE = "delete"
 
-# One tool per operation: the endpoint of the client, its method, the title a client shows to a person, and the effect.
+# One tool per operation: the endpoint of the client, its method, the title a client shows to a person, and the type.
 OPERATIONS = [
-    ("materials", MaterialEndpoints.list, "List materials", READS),
-    ("materials", MaterialEndpoints.get, "Get a material", READS),
-    ("materials", MaterialEndpoints.get_page_url, "Get the page URL of a material", READS),
-    ("materials", MaterialEndpoints.create, "Create a material", ADDS),
-    ("materials", MaterialEndpoints.update, "Update a material", CHANGES),
-    ("materials", MaterialEndpoints.delete, "Delete a material", CHANGES),
-    ("materials", MaterialEndpoints.copy, "Copy a material", ADDS),
-    ("materials", MaterialEndpoints.import_from_file, "Import a material from a file", ADDS),
-    ("materials", MaterialEndpoints.create_set, "Create a set of materials", ADDS),
-    ("materials", MaterialEndpoints.move_to_set, "Move a material to a set", CHANGES),
-    ("bank_materials", BankMaterialEndpoints.list, "List bank materials", READS),
-    ("bank_materials", BankMaterialEndpoints.copy, "Copy a bank material to the account", ADDS),
-    ("bank_workflows", BankWorkflowEndpoints.list, "List bank workflows", READS),
-    ("bank_workflows", BankWorkflowEndpoints.copy, "Copy a bank workflow to the account", ADDS),
-    ("workflows", WorkflowEndpoints.list, "List workflows", READS),
-    ("workflows", WorkflowEndpoints.get, "Get a workflow", READS),
-    ("workflows", WorkflowEndpoints.get_page_url, "Get the page URL of a workflow", READS),
-    ("workflows", WorkflowEndpoints.create, "Create a workflow", ADDS),
-    ("workflows", WorkflowEndpoints.update, "Update a workflow", CHANGES),
-    ("workflows", WorkflowEndpoints.copy, "Copy a workflow", ADDS),
-    ("jobs", JobEndpoints.build_compute_config, "Build the compute configuration of a job", READS),
-    ("jobs", JobEndpoints.create_by_ids, "Create jobs", ADDS),
-    ("jobs", JobEndpoints.get, "Get a job", READS),
-    ("jobs", JobEndpoints.get_page_url, "Get the page URL of a job", READS),
-    ("jobs", JobEndpoints.get_summary, "Get the summary of a job", READS),
-    ("jobs", JobEndpoints.update, "Update a job", CHANGES),
-    ("jobs", JobEndpoints.submit, "Submit a job", CHANGES),
-    ("jobs", JobEndpoints.terminate, "Terminate a job", CHANGES),
-    ("jobs", JobEndpoints.list_files, "List the files of a job", READS),
-    ("jobs", JobEndpoints.read_file, "Read a file of a job", READS),
-    ("jobs", JobEndpoints.create_set, "Create a set of jobs", ADDS),
-    ("jobs", JobEndpoints.move_to_set, "Move a job to a set", CHANGES),
-    ("properties", PropertiesEndpoints.list_for_job, "List the properties of a job", READS),
-    ("properties", PropertiesEndpoints.get_for_job, "Get a property of a job", READS),
-    ("charges", ChargeEndpoints.get_by_job, "Get the charge of a job", READS),
-    ("projects", ProjectEndpoints.list, "List projects", READS),
-    ("clusters", ClustersEndpoint.list, "List clusters", READS),
+    ("materials", MaterialEndpoints.list, "List materials", READ),
+    ("materials", MaterialEndpoints.get, "Get a material", READ),
+    ("materials", MaterialEndpoints.get_page_url, "Get the page URL of a material", READ),
+    ("materials", MaterialEndpoints.create, "Create a material", CREATE),
+    ("materials", MaterialEndpoints.update, "Update a material", UPDATE),
+    ("materials", MaterialEndpoints.delete, "Delete a material", DELETE),
+    ("materials", MaterialEndpoints.copy, "Copy a material", CREATE),
+    ("materials", MaterialEndpoints.import_from_file, "Import a material from a file", CREATE),
+    ("materials", MaterialEndpoints.create_set, "Create a set of materials", CREATE),
+    ("materials", MaterialEndpoints.move_to_set, "Move a material to a set", UPDATE),
+    ("bank_materials", BankMaterialEndpoints.list, "List bank materials", READ),
+    ("bank_materials", BankMaterialEndpoints.copy, "Copy a bank material to the account", CREATE),
+    ("bank_workflows", BankWorkflowEndpoints.list, "List bank workflows", READ),
+    ("bank_workflows", BankWorkflowEndpoints.copy, "Copy a bank workflow to the account", CREATE),
+    ("workflows", WorkflowEndpoints.list, "List workflows", READ),
+    ("workflows", WorkflowEndpoints.get, "Get a workflow", READ),
+    ("workflows", WorkflowEndpoints.get_page_url, "Get the page URL of a workflow", READ),
+    ("workflows", WorkflowEndpoints.create, "Create a workflow", CREATE),
+    ("workflows", WorkflowEndpoints.update, "Update a workflow", UPDATE),
+    ("workflows", WorkflowEndpoints.copy, "Copy a workflow", CREATE),
+    ("jobs", JobEndpoints.build_compute_config, "Build the compute configuration of a job", READ),
+    ("jobs", JobEndpoints.create_by_ids, "Create jobs", CREATE),
+    ("jobs", JobEndpoints.get, "Get a job", READ),
+    ("jobs", JobEndpoints.get_page_url, "Get the page URL of a job", READ),
+    ("jobs", JobEndpoints.get_summary, "Get the summary of a job", READ),
+    ("jobs", JobEndpoints.update, "Update a job", UPDATE),
+    ("jobs", JobEndpoints.submit, "Submit a job", UPDATE),
+    ("jobs", JobEndpoints.terminate, "Terminate a job", UPDATE),
+    ("jobs", JobEndpoints.list_files, "List the files of a job", READ),
+    ("jobs", JobEndpoints.read_file, "Read a file of a job", READ),
+    ("jobs", JobEndpoints.create_set, "Create a set of jobs", CREATE),
+    ("jobs", JobEndpoints.move_to_set, "Move a job to a set", UPDATE),
+    ("properties", PropertiesEndpoints.list_for_job, "List the properties of a job", READ),
+    ("properties", PropertiesEndpoints.get_for_job, "Get a property of a job", READ),
+    ("charges", ChargeEndpoints.get_by_job, "Get the charge of a job", READ),
+    ("projects", ProjectEndpoints.list, "List projects", READ),
+    ("clusters", ClustersEndpoint.list, "List clusters", READ),
 ]
 
 
@@ -68,19 +70,18 @@ def call_client_method(get_client: Callable[[], APIClient], endpoint: str, metho
 
 
 def build_tool(
-    get_client: Callable[[], APIClient], endpoint: str, method: Callable, title: str, effect: str
+    get_client: Callable[[], APIClient], endpoint: str, method: Callable, title: str, operation_type: str
 ) -> Callable:
     """
-    Returns a function named `<endpoint>_<method>` with the method's signature (without `self`) and docstring. Its
-    `title` is the name to show a person; `is_read_only` and `is_destructive` are the hints of an MCP tool.
+    Returns a function named `<endpoint>_<method>` with the method's signature (without `self`) and docstring. It
+    carries the `title` to show a person and the `operation_type` (CREATE, READ, UPDATE or DELETE).
     """
     tool = functools.partial(call_client_method, get_client, endpoint, method.__name__)
     tool.__signature__ = inspect.Signature(list(inspect.signature(method).parameters.values())[1:])
     tool.__name__ = f"{endpoint}_{method.__name__}"
     tool.__doc__ = method.__doc__
     tool.title = title
-    tool.is_read_only = effect == READS
-    tool.is_destructive = effect == CHANGES
+    tool.operation_type = operation_type
     return tool
 
 
