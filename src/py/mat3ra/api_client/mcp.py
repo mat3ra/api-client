@@ -13,8 +13,8 @@ from .endpoints.projects import ProjectEndpoints
 from .endpoints.properties import PropertiesEndpoints
 from .endpoints.workflows import WorkflowEndpoints
 
-# What an operation does, in CRUD terms. An MCP server tells its clients, which ask the user before a tool that does more
-# than read. An operation that is none of the four takes the closest: submitting or terminating a job updates it.
+# What an operation does, in CRUD terms. An MCP server tells its clients, which ask the user before a tool that does
+# more than read. An operation that is none of the four takes the closest: submitting or terminating a job updates it.
 CREATE = "create"
 READ = "read"
 UPDATE = "update"
