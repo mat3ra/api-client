@@ -1,13 +1,17 @@
 import json
+from typing import Optional
 from .entity import EntityEndpoint
 from .enums import DEFAULT_API_VERSION, SECURE
 from ..utils.http import BaseConnection
 from .mixins.default import DefaultableEntityEndpointsMixin
+from .mixins.page import EntityPageEndpointsMixin
 from .mixins.set import EntitySetEndpointsMixin
 from ..utils.materials import get_materialsproject_url
 
 
-class MaterialEndpoints(EntitySetEndpointsMixin, DefaultableEntityEndpointsMixin, EntityEndpoint):
+class MaterialEndpoints(
+    EntitySetEndpointsMixin, DefaultableEntityEndpointsMixin, EntityPageEndpointsMixin, EntityEndpoint
+):
     """
     Material endpoints.
 
@@ -29,16 +33,20 @@ class MaterialEndpoints(EntitySetEndpointsMixin, DefaultableEntityEndpointsMixin
         super(MaterialEndpoints, self).__init__(host, port, account_id, auth_token, version, secure, **kwargs)
         self.name = "materials"
 
-    def import_from_file(self, name, content, owner_id=None, format="poscar", tags=()):
+    def import_from_file(
+        self, name: str, content: str, owner_id: Optional[str] = None, format: str = "poscar", tags: tuple = ()
+    ):
         """
         Imports a material from the given file.
 
         Args:
             name (str): material name.
             content (str): material as string.
-            format (str): material format, either cif or poscar.
+            format (str): material format: "poscar", "cif", "espresso-in", or "json" for a made Material, which keeps
+                its `isNonPeriodic`.
             owner_id (str): owner ID. Material is created under user's default account by default.
-            tags (tuple[str]) a list of tags that should be assigned to the material.
+            tags (tuple[str]) a list of tags that should be assigned to the material. For a molecule in POSCAR or CIF,
+                pass ["non-periodic"]: it sets `isNonPeriodic`.
 
         Returns:
             dict

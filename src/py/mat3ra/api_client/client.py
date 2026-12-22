@@ -4,9 +4,10 @@ from typing import Any, List, Optional, Tuple
 import requests
 from pydantic import BaseModel, ConfigDict
 
-from .constants import build_base_url
+from .constants import _build_base_url
 from .endpoints.bank_materials import BankMaterialEndpoints
 from .endpoints.bank_workflows import BankWorkflowEndpoints
+from .endpoints.charges import ChargeEndpoints
 from .endpoints.clusters import ClustersEndpoint
 from .endpoints.files import FileEndpoints
 from .endpoints.jobs import JobEndpoints
@@ -61,6 +62,7 @@ class APIClient(BaseModel):
         self.bank_materials = BankMaterialEndpoints(*base_args, **base_kwargs)
         self.bank_workflows = BankWorkflowEndpoints(*base_args, **base_kwargs)
         self.clusters = ClustersEndpoint(*base_args, **base_kwargs)
+        self.charges = ChargeEndpoints(*base_args, **base_kwargs)
         self.files = FileEndpoints(*base_args, **base_kwargs)
 
     @staticmethod
@@ -129,7 +131,7 @@ class APIClient(BaseModel):
         )
 
     def _fetch_data(self) -> dict:
-        url = build_base_url(self.host, self.port, self.secure, "/api/v1/users/me")
+        url = _build_base_url(self.host, self.port, self.secure, "/api/v1/users/me")
         response = requests.get(url, headers=self.auth.get_headers(), timeout=30)
         response.raise_for_status()
         return response.json()["data"]
