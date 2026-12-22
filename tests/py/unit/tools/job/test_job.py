@@ -17,8 +17,8 @@ from mat3ra.wode import Workflow
 OWNER_ID = "account-1"
 PROJECT_ID = "project-1"
 JOB_PREFIX = "NEB H2+H"
-MATERIAL_SET_ID = "set-1"
-MATERIAL_SET_NAME = "H2+H"
+MATERIALS_SET_ID = "set-1"
+MATERIALS_SET_NAME = "H2+H"
 
 MATERIAL_INITIAL: Dict[str, Any] = {"_id": "m-initial", "name": "initial"}
 MATERIAL_FINAL: Dict[str, Any] = {"_id": "m-final", "name": "final"}
@@ -31,12 +31,12 @@ MULTI_MATERIAL_WORKFLOW = Workflow.create(WorkflowStandata.get_by_name_first_mat
 SINGLE_MATERIAL_WORKFLOW = Workflow.create(WorkflowStandata.get_by_name_first_match("total_energy"))
 COMPUTE = Compute(cluster={"fqdn": "cluster-001.mat3ra.com"}, queue=QueueName.D, ppn=2)
 MATERIALS_SET: Dict[str, Any] = {
-    "_id": MATERIAL_SET_ID,
-    "name": MATERIAL_SET_NAME,
-    "slug": MATERIAL_SET_NAME,
+    "_id": MATERIALS_SET_ID,
+    "name": MATERIALS_SET_NAME,
+    "slug": MATERIALS_SET_NAME,
     "isEntitySet": True,
 }
-MATERIALS_SET_REFERENCE: Dict[str, Any] = {"_id": MATERIAL_SET_ID, "cls": "Material", "slug": MATERIAL_SET_NAME}
+MATERIALS_SET_REFERENCE: Dict[str, Any] = {"_id": MATERIALS_SET_ID, "cls": "Material", "slug": MATERIALS_SET_NAME}
 CREATED_JOB: Dict[str, Any] = {"_id": "job-1", "name": JOB_PREFIX}
 EXISTING_JOB: Dict[str, Any] = {"_id": "job-0", "name": "Fixed-cell Relaxation V_B pbe-us", "status": "finished"}
 RELAX_WORKFLOW_NAME = "Fixed-cell Relaxation V_B pbe-us"

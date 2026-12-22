@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 import pytest
 from mat3ra.api_client import APIClient
 from mat3ra.api_client.tools import auth
-from mat3ra.api_client.tools.auth import get_oidc_base_url
+from mat3ra.api_client.tools.auth import build_oidc_base_url_from_env
 from mat3ra.api_client.tools.auth import token as token_store
 
 TOKEN_DATA = {"access_token": "access-token", "expires_in": 3600}
@@ -34,7 +34,7 @@ LOGIN_CASES = [
 
 @pytest.mark.parametrize("case", LOGIN_CASES)
 def test_login(case, monkeypatch, tmp_path):
-    oidc_base_url = get_oidc_base_url()
+    oidc_base_url = build_oidc_base_url_from_env()
     token_cache = {oidc_base_url: {**TOKEN_DATA, "expires_at": time.time() + 3600}} if case["cached"] else {}
     (tmp_path / "oidc_token_cache.json").write_text(json.dumps(token_cache))
     monkeypatch.setattr(token_store, "OIDC_TOKEN_CACHE_FILENAME", str(tmp_path / "oidc_token_cache.json"))
